@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jivahar – Portal Login & Registration</title>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css?v=3.8">
+
+  <style>
+    /* Role Switcher Glass Pills */
+    .role-pills-bar {
+      display: flex;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .role-pills-bar::-webkit-scrollbar {
+      display: none;
+    }
+    .role-pill {
+      flex: 1;
+      min-width: fit-content;
+      text-align: center;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .role-pill:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .role-pill.active {
+      background: #00FF88;
+      color: #052e16;
+      font-weight: 800;
+      box-shadow: 0 0 16px rgba(0, 255, 136, 0.5);
+    }
+
+    /* Smooth Hero Content Transition */
+    .hero-content-wrapper {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .hero-content-wrapper.fade-out {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    .hero-content-wrapper.fade-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="auth-body" style="background: #0b0f14; margin: 0; padding: 0; overflow: hidden;">
+
+  <!-- ==================== FULLSCREEN BACKGROUND VIDEO ==================== -->
+  <video class="login-bg-video" autoplay muted loop playsinline poster="assets/hero-bg.jpg">
+    <source src="assets/jivahar-login-background-full-story.mp4" type="video/mp4">
+    <source src="jivahar-login-background-full-story.mp4" type="video/mp4">
+  </video>
+  <div class="login-bg-overlay"></div>
+
+  <!-- ==================== FLOATING NAVBAR ==================== -->
+  <nav aria-label="Main navigation" class="navbar" id="navbar" role="navigation" style="background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.12); position: fixed; top: 0; left: 0; right: 0; height: 72px; z-index: 1000; box-sizing: border-box;">
+    <div class="container navbar__inner">
+      <a class="navbar__logo" href="index.html" id="logo">
+        <div class="navbar__logo-icon">🌿</div>
+        <div>
+          <span class="navbar__logo-text">Jivahar</span>
+          <span class="navbar__logo-tagline">Serving Life Through Meals</span>
+        </div>
+      </a>
+      <ul class="navbar__links" id="navLinks">
+        <li><a class="navbar__link" href="index.html#hero">Home</a></li>
+        <li><a class="navbar__link" href="index.html#about">About</a></li>
+        <li><a class="navbar__link" href="index.html#impact">Impact</a></li>
+        <li><a class="navbar__link" href="index.html#how-it-works">How It Works</a></li>
+        <li><a class="navbar__link" href="index.html#stories">Stories</a></li>
+        <li><a class="navbar__link" href="index.html#partners">Partners</a></li>
+      </ul>
+      <div aria-label="Toggle navigation menu" class="navbar__hamburger" id="hamburger" role="button" tabindex="0" onclick="const m = document.getElementById('mobileMenu'); m.classList.toggle('active'); this.classList.toggle('active');">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+    <!-- Mobile Menu -->
+    <div class="navbar__mobile-menu" id="mobileMenu">
+      <a class="navbar__link" href="index.html#hero">Home</a>
+      <a class="navbar__link" href="index.html#about">About</a>
+      <a class="navbar__link" href="index.html#impact">Impact</a>
+      <a class="navbar__link" href="index.html#how-it-works">How It Works</a>
+      <a class="navbar__link" href="index.html#stories">Stories</a>
+      <a class="navbar__link" href="index.html#partners">Partners</a>
+    </div>
+  </nav>
+
+  <!-- ==================== FOREGROUND CONTENT WRAPPER ==================== -->
+  <div class="login-page-wrapper">
+    
+    <!-- LEFT HERO SECTION (Dynamic Content) -->
+    <div class="login-hero-overlay-content hero-content-wrapper" id="heroWrapper">
+      <div id="heroTag" style="display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 16px; font-size: 12px; font-weight: 800; margin-bottom: 20px; width: fit-content;">
+        <i class="fa-solid fa-leaf"></i> Jivahar Food Rescue Network
+      </div>
+
+      <h1 id="heroTitle">
+        Share Food.<br>
+        <span>Spread Hope.</span>
+      </h1>
+
+      <p id="heroDesc">
+        Donate surplus food from weddings, restaurants, caterers, and homes. Every meal rescued feeds hungry families with dignity.
+      </p>
+
+      <div style="width: 48px; height: 3.5px; background: #00FF88; border-radius: 2px; margin-bottom: 28px; box-shadow: 0 0 14px rgba(0, 255, 136, 0.7);"></div>
+
+      <!-- 3 Pillar Feature Icons -->
+      <div id="heroBadges" style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap;">
+        <!-- Injected via JavaScript -->
+      </div>
+    </div>
+
+    <!-- RIGHT LOGIN CARD (Glassmorphic) -->
+    <div class="login-card-container">
+      <div class="login-form-panel">
+        
+        <!-- Top Segmented Role Switcher -->
+        <div class="role-pills-bar" id="rolePillsBar">
+          <button type="button" class="role-pill active" onclick="switchRole('donor')"><i class="fa-solid fa-leaf"></i> Donor</button>
+          <button type="button" class="role-pill" onclick="switchRole('ngo')"><i class="fa-solid fa-hand-holding-heart"></i> NGO</button>
+          <button type="button" class="role-pill" onclick="switchRole('volunteer')"><i class="fa-solid fa-truck-fast"></i> Volunteer</button>
+          <button type="button" class="role-pill" onclick="switchRole('manufacturer')"><i class="fa-solid fa-industry"></i> Industry</button>
+          <button type="button" class="role-pill" onclick="switchRole('admin')"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+        </div>
+
+        <!-- Card Header Info -->
+        <div class="login-header-center">
+          <div class="login-heart-avatar" id="cardAvatar">
+            <i class="fa-solid fa-hand-holding-heart"></i>
+          </div>
+          <h2 class="login-welcome-text" id="cardTitle">Welcome, Donor! 👋</h2>
+          <p class="login-welcome-sub" id="cardSub">Sign in to schedule surplus pickups & view live impact.</p>
+        </div>
+
+        <!-- Login / Register Tabs -->
+        <div class="login-tabs-bar" id="tabsBar">
+          <button class="login-tab-btn active" id="loginTabBtn" onclick="switchFormTab('login')">Login</button>
+          <button class="login-tab-btn" id="registerTabBtn" onclick="switchFormTab('register')">Register</button>
+        </div>
+
+        <!-- Card Flip Container -->
+        <div class="flip-container" id="authFlipContainer" style="perspective: 1000px; width: 100%;">
+          <div class="flipper" id="authFlipper" style="transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); transform-style: preserve-3d; display: grid; width: 100%;">
+            
+            <!-- ==================== FRONT: LOGIN FORM ==================== -->
+            <div class="front" id="frontLogin" style="backface-visibility: hidden; grid-area: 1 / 1; width: 100%; background: transparent; z-index: 2;">
+              <form id="loginForm" onsubmit="handleUnifiedLogin(event)">
+                <div class="input-with-icon">
+                  <i class="fa-regular fa-envelope input-lead-icon"></i>
+                  <input type="email" id="loginEmail" placeholder="Email Address" required autocomplete="email">
+                </div>
+                
+                <div class="input-with-icon">
+                  <i class="fa-solid fa-lock input-lead-icon"></i>
+                  <input type="password" id="loginPassword" placeholder="Password" required autocomplete="current-password">
+                  <i class="fa-regular fa-eye-slash input-eye-icon" onclick="togglePassVisibility('loginPassword', this)"></i>
+                </div>
+
+                <div class="login-options-row">
+                  <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" id="rememberMe" checked>
+                    <span>Remember Me</span>
+                  </label>
+                  <a href="#" onclick="alert('Password reset link sent to your registered email!')">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn-login-submit" id="loginSubmitBtn">
+                  <i class="fa-solid fa-arrow-right-to-bracket"></i> <span id="loginBtnText">Login as Donor</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- ==================== BACK: REGISTER FORM ==================== -->
+            <div class="back" id="backRegister" style="backface-visibility: hidden; grid-area: 1 / 1; width: 100%; transform: rotateY(180deg); background: transparent; pointer-events: none;">
+              
+              <!-- Admin Registration Notice -->
+              <div id="adminNotice" style="display: none; text-align: center; padding: 24px 10px;">
+                <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px auto; color: #ef4444; font-size: 22px;">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 style="color: #ffffff; font-size: 16px; font-weight: 800; margin-bottom: 8px;">Restricted Access</h3>
+                <p style="color: #94a3b8; font-size: 12px; line-height: 1.6; margin-bottom: 18px;">
+                  Administrative credentials are issued and monitored strictly by Platform Governance. Self-registration is disabled.
+                </p>
+                <button type="button" class="btn-login-submit" onclick="switchFormTab('login')">
+                  Return to Admin Login
+                </button>
+              </div>
+
+              <!-- General Role Registration Form -->
+              <form id="registerForm" onsubmit="handleUnifiedRegister(event)">
+                
+                <!-- STEP 1: Adaptive Profile Details -->
+                <div class="form-step step-1" id="regStep1">
+                  <!-- Dynamic Fields Injected via JavaScript based on currentRole -->
+                  <div id="dynamicRegFields"></div>
+                  
+                  <button type="button" class="btn-login-submit" style="margin-top: 12px;" onclick="window.nextStep(this)">
+                    Next <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                </div>
+
+                <!-- STEP 2: Password & Security -->
+                <div class="form-step step-2" id="regStep2" style="display: none;">
+                  <div class="input-with-icon">
+                    <i class="fa-solid fa-lock input-lead-icon"></i>
+                    <input type="password" id="regPassword" placeholder="Create Password (e.g. Pass@123)" required autocomplete="new-password">
+                    <i class="fa-regular fa-eye-slash input-eye-icon" onclick="togglePassVisibility('regPassword', this)"></i>
+                  </div>
+                  <div style="font-size: 10.5px; color: #94a3b8; margin-top: 2px;">
+                    🔒 Must contain letters, numbers & special character.
+                  </div>
+                  <div class="password-validation-msg" style="font-size: 11px; margin-top: 4px; font-weight: 700;"></div>
+
+                  <div class="input-with-icon" style="margin-top: 10px;">
+                    <i class="fa-solid fa-lock input-lead-icon"></i>
+                    <input type="password" id="regConfirmPassword" placeholder="Confirm Password" required class="confirm-password-input" autocomplete="new-password">
+                    <i class="fa-regular fa-eye-slash input-eye-icon" onclick="togglePassVisibility('regConfirmPassword', this)"></i>
+                  </div>
+                  <div class="confirm-password-validation-msg" style="font-size: 11px; margin-top: 4px; font-weight: 700;"></div>
+
+                  <div style="display: flex; gap: 10px; margin-top: 14px;">
+                    <button type="button" class="btn-login-submit" style="background: rgba(255, 255, 255, 0.12); color: #cbd5e1; flex: 0.35;" onclick="window.prevStep(this)">
+                      <i class="fa-solid fa-arrow-left"></i> Back
+                    </button>
+                    <button type="submit" class="btn-login-submit" style="flex: 1;" id="regSubmitBtn">
+                      <i class="fa-solid fa-user-plus"></i> <span id="regBtnText">Complete Registration</span>
+                    </button>
+                  </div>
+                </div>
+
+              </form>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Footer Switch & Legal -->
+        <div id="authFooterText">
+          Don't have an account? <a href="#" onclick="switchFormTab('register')">Register here</a>
+        </div>
+        <div style="text-align: center; font-size: 10.5px; color: #94a3b8; margin-top: 12px; line-height: 1.4;">
+          By proceeding, you agree to our <a href="#" style="color: #cbd5e1; text-decoration: underline;">Terms of Service</a> and <a href="#" style="color: #cbd5e1; text-decoration: underline;">Privacy Policy</a>.
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Auth Script -->
+  <script src="js/auth.js?v=3.8"></script>
+
+  <script>
+    // ==========================================
+    // ROLE CONFIGURATIONS (Unified Content Engine)
+    // ==========================================
+    const ROLES = {
+      donor: {
+        name: 'Donor',
+        tagIcon: 'fa-solid fa-leaf',
+        tagText: 'Jivahar Food Rescue Network',
+        title1: 'Share Food.',
+        title2: 'Spread Hope.',
+        desc: 'Donate surplus food from weddings, restaurants, caterers, and homes. Every meal rescued feeds hungry families with dignity.',
+        badges: [
+          { icon: 'fa-solid fa-leaf', text: 'Reduce<br>Food Waste' },
+          { icon: 'fa-solid fa-utensils', text: 'Feed Hungry<br>Families' },
+          { icon: 'fa-solid fa-certificate', text: 'ESG & Tax<br>Verified' }
+        ],
+        avatar: 'fa-solid fa-hand-holding-heart',
+        welcomeTitle: 'Welcome, Donor! 👋',
+        welcomeSub: 'Sign in to schedule surplus pickups & view live impact.',
+        btnText: 'Login as Donor',
+        regFields: `
+          <div class="input-with-icon">
+            <i class="fa-solid fa-building-user input-lead-icon" id="donorTypeIcon"></i>
+            <select id="donorType" name="donor_type" required onchange="updateDonorIcon(this)">
+              <option value="" disabled selected>Select Donor Category *</option>
+              <option value="Restaurant / Caterer">🍽️ Restaurant / Caterer / Food Business</option>
+              <option value="College / University">🎓 College / University / Campus Hostel</option>
+              <option value="Individual Donor">👤 Individual Citizen / Donor</option>
+              <option value="Organisation">🏢 Corporate / Event / Community Hall</option>
+            </select>
+          </div>
+          <div class="input-with-icon">
+            <i class="fa-solid fa-utensils input-lead-icon"></i>
+            <input type="text" id="regName" placeholder="Donor / Business Name *" required>
+          </div>
+          <div class="name-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-regular fa-envelope input-lead-icon"></i>
+            <input type="email" id="regEmail" placeholder="Email Address *" required>
+          </div>
+          <div class="email-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-solid fa-phone input-lead-icon"></i>
+            <input type="tel" id="regPhone" placeholder="Mobile Number (10 digits) *" required maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+          </div>
+          <div class="phone-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+        `
+      },
+      ngo: {
+        name: 'NGO',
+        tagIcon: 'fa-solid fa-hand-holding-heart',
+        tagText: 'Verified NGO & Orphanage Network',
+        title1: 'Rescue Surplus.',
+        title2: 'Serve Dignity.',
+        desc: 'Connect directly with food donors and active volunteers. Request hot meals and dry ration packs in real-time.',
+        badges: [
+          { icon: 'fa-solid fa-bell', text: 'Real-time<br>Food Alerts' },
+          { icon: 'fa-solid fa-shield-halved', text: 'FSSAI Safety<br>Verified' },
+          { icon: 'fa-solid fa-users', text: 'Direct Beneficiary<br>Delivery' }
+        ],
+        avatar: 'fa-solid fa-hand-holding-hand',
+        welcomeTitle: 'Welcome, NGO! 🤝',
+        welcomeSub: 'Sign in to claim donations & coordinate distributions.',
+        btnText: 'Login as NGO',
+        regFields: `
+          <div class="input-with-icon">
+            <i class="fa-solid fa-building-ngo input-lead-icon"></i>
+            <input type="text" id="regName" placeholder="NGO / Trust Name *" required>
+          </div>
+          <div class="name-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-solid fa-certificate input-lead-icon"></i>
+            <input type="text" id="regDarpan" placeholder="NGO Darpan / 80G Reg Number *" required>
+          </div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-solid fa-user-tie input-lead-icon"></i>
+            <input type="text" id="regContactPerson" placeholder="Lead Coordinator Name *" required>
+          </div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-regular fa-envelope input-lead-icon"></i>
+            <input type="email" id="regEmail" placeholder="Official Email Address *" required>
+          </div>
+          <div class="email-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-solid fa-phone input-lead-icon"></i>
+            <input type="tel" id="regPhone" placeholder="Primary Contact Phone *" required maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+          </div>
+          <div class="phone-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+        `
+      },
+      volunteer: {
+        name: 'Volunteer',
+        tagIcon: 'fa-solid fa-route',
+        tagText: 'Community Action & Rescue Fleet',
+        title1: 'Deliver Smiles.',
+        title2: 'Bridge The Gap.',
+        desc: 'Pick up fresh surplus meals and deliver them to nearby shelters. Earn green impact badges and volunteer hours.',
+        badges: [
+          { icon: 'fa-solid fa-location-arrow', text: 'Smart Route<br>Navigation' },
+          { icon: 'fa-solid fa-clock-rotate-left', text: 'Impact Hour<br>Credits' },
+          { icon: 'fa-solid fa-award', text: 'Community Hero<br>Badges' }
+        ],
+        avatar: 'fa-solid fa-truck-fast',
+        welcomeTitle: 'Welcome, Volunteer! 🚗',
+        welcomeSub: 'Sign in to accept rescue runs & log volunteer hours.',
+        btnText: 'Login as Volunteer',
+        regFields: `
+          <div class="input-with-icon">
+            <i class="fa-solid fa-user input-lead-icon"></i>
+            <input type="text" id="regName" placeholder="Full Legal Name *" required>
+          </div>
+          <div class="name-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-solid fa-building-ngo input-lead-icon"></i>
+            <select id="regNgoId" required>
+              <option value="" disabled selected>⏳ Loading registered NGOs...</option>
+            </select>
+          </div>
+          <div id="ngo-fetch-status" style="font-size: 11px; margin-top: 3px; font-weight: 600;"></div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-solid fa-car input-lead-icon"></i>
+            <select id="regVehicle" required>
+              <option value="" disabled selected>Select Primary Vehicle *</option>
+              <option value="Two Wheeler">Two Wheeler / Motorcycle</option>
+              <option value="Four Wheeler">Personal Car</option>
+              <option value="Delivery Van">Commercial / Delivery Van</option>
+              <option value="On Foot / Bicycle">Bicycle / On Foot</option>
+            </select>
+          </div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-regular fa-envelope input-lead-icon"></i>
+            <input type="email" id="regEmail" placeholder="Email Address *" required>
+          </div>
+          <div class="email-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-solid fa-phone input-lead-icon"></i>
+            <input type="tel" id="regPhone" placeholder="WhatsApp / Mobile Number *" required maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+          </div>
+          <div class="phone-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+        `
+      },
+      manufacturer: {
+        name: 'Manufacturer',
+        tagIcon: 'fa-solid fa-industry',
+        tagText: 'Industrial Food Supply & CSR Network',
+        title1: 'Industrial Scale.',
+        title2: 'Zero Landfill.',
+        desc: 'Divert bulk near-expiry, surplus, or inventory overstock directly into social feeding programs with automated CSR tax reporting.',
+        badges: [
+          { icon: 'fa-solid fa-boxes-stacked', text: 'Batch<br>Traceability' },
+          { icon: 'fa-solid fa-receipt', text: 'Tax & CSR<br>Receipts' },
+          { icon: 'fa-solid fa-chart-line', text: 'Zero-Landfill<br>ESG Metrics' }
+        ],
+        avatar: 'fa-solid fa-industry',
+        welcomeTitle: 'Manufacturer Portal 🏭',
+        welcomeSub: 'Sign in for bulk inventory donation & CSR reporting.',
+        btnText: 'Login as Manufacturer',
+        regFields: `
+          <div class="input-with-icon">
+            <i class="fa-solid fa-industry input-lead-icon"></i>
+            <input type="text" id="regName" placeholder="Enterprise / Factory Name *" required>
+          </div>
+          <div class="name-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-solid fa-file-invoice input-lead-icon"></i>
+            <input type="text" id="regGst" placeholder="GSTIN / FSSAI License Number *" required>
+          </div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-solid fa-box-open input-lead-icon"></i>
+            <select id="regCategory" required>
+              <option value="" disabled selected>Primary Food Inventory Type *</option>
+              <option value="Packaged Foods">Packaged / FMCG Goods</option>
+              <option value="Dairy & Beverages">Dairy, Milk & Beverages</option>
+              <option value="Grains & Staples">Raw Grains, Rice & Staples</option>
+              <option value="Frozen / Cold Chain">Cold Chain & Frozen Products</option>
+            </select>
+          </div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-regular fa-envelope input-lead-icon"></i>
+            <input type="email" id="regEmail" placeholder="Corporate Procurement Email *" required>
+          </div>
+          <div class="email-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+
+          <div class="input-with-icon" style="margin-top: 8px;">
+            <i class="fa-solid fa-phone input-lead-icon"></i>
+            <input type="tel" id="regPhone" placeholder="CSR Liaison Phone Number *" required maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+          </div>
+          <div class="phone-validation-msg" style="font-size: 11px; margin-top: 2px; font-weight: 700;"></div>
+        `
+      },
+      admin: {
+        name: 'Admin',
+        tagIcon: 'fa-solid fa-shield-halved',
+        tagText: 'Central Operations & Governance',
+        title1: 'Command Center.',
+        title2: 'Mission Control.',
+        desc: 'Monitor live food distribution logistics, NGO verifications, temperature tracking, and regional hunger relief metrics in real time.',
+        badges: [
+          { icon: 'fa-solid fa-clipboard-check', text: 'End-to-End<br>Auditing' },
+          { icon: 'fa-solid fa-user-shield', text: 'Role<br>Governance' },
+          { icon: 'fa-solid fa-brain', text: 'Predictive<br>Relief Engine' }
+        ],
+        avatar: 'fa-solid fa-shield-halved',
+        welcomeTitle: 'Admin Portal 🛡️',
+        welcomeSub: 'Enter platform credentials for elevated administrative access.',
+        btnText: 'Login as Admin',
+        regFields: null
+      }
+    };
+
+    let currentRole = 'donor';
+
+    // Switch Role Dynamically without Page Reload
+    function switchRole(roleKey) {
+      if (!ROLES[roleKey]) roleKey = 'donor';
+      currentRole = roleKey;
+
+      // Update URL silently
+      const newUrl = window.location.pathname + '?role=' + roleKey;
+      window.history.replaceState({ role: roleKey }, '', newUrl);
+
+      // 1. Update Active Pill
+      document.querySelectorAll('.role-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('onclick').includes(`'${roleKey}'`));
+      });
+
+      const config = ROLES[roleKey];
+
+      // 2. Animate Left Hero Section
+      const heroWrapper = document.getElementById('heroWrapper');
+      heroWrapper.classList.add('fade-out');
+
+      setTimeout(() => {
+        document.getElementById('heroTag').innerHTML = `<i class="${config.tagIcon}"></i> ${config.tagText}`;
+        document.getElementById('heroTitle').innerHTML = `${config.title1}<br><span>${config.title2}</span>`;
+        document.getElementById('heroDesc').textContent = config.desc;
+
+        // Render Badges
+        const badgesHtml = config.badges.map(b => `
+          <div class="hero-badge-capsule">
+            <div class="hero-badge-icon">
+              <i class="${b.icon}"></i>
+            </div>
+            <span class="hero-badge-text">${b.text}</span>
+          </div>
+        `).join('');
+        document.getElementById('heroBadges').innerHTML = badgesHtml;
+
+        heroWrapper.classList.remove('fade-out');
+        heroWrapper.classList.add('fade-in');
+        setTimeout(() => heroWrapper.classList.remove('fade-in'), 250);
+      }, 150);
+
+      // 3. Update Card Header Info
+      document.getElementById('cardAvatar').innerHTML = `<i class="${config.avatar}"></i>`;
+      document.getElementById('cardTitle').textContent = config.welcomeTitle;
+      document.getElementById('cardSub').textContent = config.welcomeSub;
+      document.getElementById('loginBtnText').textContent = config.btnText;
+
+      // 4. Update Registration Fields
+      const dynamicContainer = document.getElementById('dynamicRegFields');
+      const adminNotice = document.getElementById('adminNotice');
+      const regForm = document.getElementById('registerForm');
+
+      if (roleKey === 'admin') {
+        adminNotice.style.display = 'block';
+        regForm.style.display = 'none';
+      } else {
+        adminNotice.style.display = 'none';
+        regForm.style.display = 'block';
+        dynamicContainer.innerHTML = config.regFields;
+      }
+
+      // If switching to volunteer role, dynamically fetch registered NGOs
+      if (roleKey === 'volunteer') {
+        loadRegisteredNgosDropdown();
+      }
+
+      // 5. Re-bind Real-Time Validation Listeners to newly injected inputs
+      if (window.JivaharAuth && JivaharAuth.initRealtimeValidation) {
+        JivaharAuth.initRealtimeValidation();
+      }
+    }
+
+    // Dynamic NGO Dropdown Loader for Volunteer Registration
+    async function loadRegisteredNgosDropdown() {
+      const select = document.getElementById('regNgoId');
+      const statusEl = document.getElementById('ngo-fetch-status');
+      if (!select) return;
+
+      select.disabled = true;
+      select.innerHTML = '<option value="" disabled selected>⏳ Fetching approved NGOs from database...</option>';
+      if (statusEl) {
+        statusEl.innerHTML = '<span style="color:#38bdf8;"><i class="fa-solid fa-spinner fa-spin"></i> Loading registered NGOs...</span>';
+      }
+
+      try {
+        const apiUrl = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://127.0.0.1:5000/api';
+        const res = await fetch(`${apiUrl}/ngos`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (data.success && Array.isArray(data.ngos)) {
+          if (data.ngos.length === 0) {
+            select.disabled = true;
+            select.innerHTML = '<option value="" disabled selected>⚠️ No registered NGOs found in database</option>';
+            if (statusEl) {
+              statusEl.innerHTML = '<span style="color:#f59e0b;"><i class="fa-solid fa-circle-exclamation"></i> No approved NGOs available. An NGO partner must register first.</span>';
+            }
+            return;
+          }
+
+          select.disabled = false;
+          select.innerHTML = '<option value="" disabled selected>Select Registered NGO to work with *</option>' +
+            data.ngos.map(n => {
+              const loc = n.address || (n.location && n.location.address) || 'Ballari / Karnataka Region';
+              const phone = n.phone ? ` • 📞 ${n.phone}` : '';
+              const darpan = n.darpan_id ? ` • ID: ${n.darpan_id}` : '';
+              return `<option value="${n._id}" data-name="${n.name}" data-phone="${n.phone || ''}">🏢 ${n.name} (${loc}${phone}${darpan})</option>`;
+            }).join('');
+
+          if (statusEl) {
+            statusEl.innerHTML = `<span style="color:#10b981;"><i class="fa-solid fa-circle-check"></i> ${data.ngos.length} registered NGO partner(s) available</span>`;
+          }
+        } else {
+          throw new Error(data.message || 'Failed to fetch registered NGOs');
+        }
+      } catch (err) {
+        console.error('Error fetching registered NGOs for volunteer:', err);
+        select.disabled = false;
+        select.innerHTML = '<option value="" disabled selected>❌ Could not load NGOs. Click to retry</option>';
+        if (statusEl) {
+          statusEl.innerHTML = `<span style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Could not connect to NGO database. <a href="javascript:void(0)" onclick="loadRegisteredNgosDropdown()" style="color:#38bdf8; text-decoration:underline; font-weight:700;">Retry</a></span>`;
+        }
+      }
+    }
+
+    // Tab Switching: Login vs Register
+    function switchFormTab(tab) {
+      const loginBtn = document.getElementById('loginTabBtn');
+      const regBtn = document.getElementById('registerTabBtn');
+      const flipper = document.getElementById('authFlipper');
+      const front = document.getElementById('frontLogin');
+      const back = document.getElementById('backRegister');
+      const footer = document.getElementById('authFooterText');
+
+      if (tab === 'login') {
+        loginBtn.classList.add('active');
+        regBtn.classList.remove('active');
+        flipper.style.transform = 'rotateY(0deg)';
+        front.style.pointerEvents = 'auto';
+        back.style.pointerEvents = 'none';
+        if (footer) {
+          footer.innerHTML = `Don't have an account? <a href="#" onclick="switchFormTab('register')">Register here</a>`;
+        }
+      } else {
+        regBtn.classList.add('active');
+        loginBtn.classList.remove('active');
+        flipper.style.transform = 'rotateY(180deg)';
+        front.style.pointerEvents = 'none';
+        back.style.pointerEvents = 'auto';
+        if (footer) {
+          footer.innerHTML = `Already have an account? <a href="#" onclick="switchFormTab('login')">Login here</a>`;
+        }
+        if (currentRole === 'volunteer') {
+          loadRegisteredNgosDropdown();
+        }
+      }
+    }
+
+    // Password Visibility Toggle
+    function togglePassVisibility(inputId, iconEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        iconEl.classList.remove('fa-eye-slash');
+        iconEl.classList.add('fa-eye');
+      } else {
+        input.type = 'password';
+        iconEl.classList.remove('fa-eye');
+        iconEl.classList.add('fa-eye-slash');
+      }
+    }
+
+    // Donor Type Icon Switcher
+    function updateDonorIcon(select) {
+      const icon = document.getElementById('donorTypeIcon');
+      const nameInput = document.getElementById('regName');
+      if (!icon) return;
+      const val = select.value;
+      if (val === 'Individual Donor') {
+        icon.className = 'fa-solid fa-user input-lead-icon';
+        if (nameInput) nameInput.placeholder = 'Your Full Legal Name *';
+      } else if (val === 'Restaurant / Caterer') {
+        icon.className = 'fa-solid fa-utensils input-lead-icon';
+        if (nameInput) nameInput.placeholder = 'Restaurant / Caterer / Business Name *';
+      } else if (val === 'College / University') {
+        icon.className = 'fa-solid fa-graduation-cap input-lead-icon';
+        if (nameInput) nameInput.placeholder = 'College / University / Campus Hostel Name *';
+      } else {
+        icon.className = 'fa-solid fa-building input-lead-icon';
+        if (nameInput) nameInput.placeholder = 'Organisation / Community Hall Name *';
+      }
+    }
+
+    // Unified Login Handler
+    function handleUnifiedLogin(e) {
+      e.preventDefault();
+      if (window.JivaharAuth && JivaharAuth.handleLogin) {
+        JivaharAuth.handleLogin(e, currentRole);
+      } else {
+        alert('Authenticating as ' + currentRole.toUpperCase() + '...');
+      }
+    }
+
+    // Unified Register Handler
+    function handleUnifiedRegister(e) {
+      e.preventDefault();
+      if (window.JivaharAuth && JivaharAuth.handleRegister) {
+        JivaharAuth.handleRegister(e, currentRole);
+      } else {
+        alert('Registration completed for ' + currentRole.toUpperCase() + '!');
+      }
+    }
+
+    // Initialize Page on Load with URL Parameter or Default
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const requestedRole = params.get('role') || 'donor';
+      switchRole(requestedRole);
+    });
+  </script>
+  <script src="js/auth.js?v=3.2"></script>
+  <script src="js/i18n.js"></script>
+</body>
+</html>

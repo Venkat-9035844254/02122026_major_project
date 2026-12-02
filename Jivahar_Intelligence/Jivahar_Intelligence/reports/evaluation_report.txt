@@ -1,0 +1,65 @@
+================================================================================
+JIVAHAR INTELLIGENCE - MACHINE LEARNING MODEL EVALUATION REPORT
+Food Redistribution Demand & Supply Forecasting Engine
+Ballari Locality Cluster Simulation
+================================================================================
+
+1. EXECUTIVE SUMMARY & MODEL SELECTION
+--------------------------------------------------------------------------------
+  * Best Performing Model for [demand_kg]: HistGradientBoosting Regressor
+  * Best Performing Model for [listed_supply_kg]: HistGradientBoosting Regressor
+  * Best Performing Model for [collected_supply_kg]: HistGradientBoosting Regressor
+
+2. COMPLETE METRICS COMPARISON (Train, Validation, Test Splits)
+--------------------------------------------------------------------------------
+                         model      split  mae_kg  rmse_kg  r2_score  wape_pct              target
+       Random Forest Regressor      Train   6.782    9.804    0.9979     1.632           demand_kg
+       Random Forest Regressor Validation  13.993   19.599    0.9908     3.443           demand_kg
+       Random Forest Regressor       Test  14.639   20.890    0.9903     3.482           demand_kg
+   Gradient Boosting Regressor      Train  12.034   16.348    0.9940     2.896           demand_kg
+   Gradient Boosting Regressor Validation  13.711   19.123    0.9912     3.373           demand_kg
+   Gradient Boosting Regressor       Test  14.092   20.093    0.9910     3.352           demand_kg
+HistGradientBoosting Regressor      Train  12.709   17.398    0.9932     3.058           demand_kg
+HistGradientBoosting Regressor Validation  13.520   18.703    0.9916     3.326           demand_kg
+HistGradientBoosting Regressor       Test  13.860   19.585    0.9915     3.297           demand_kg
+       Random Forest Regressor      Train  26.052   47.306    0.9984     2.184    listed_supply_kg
+       Random Forest Regressor Validation  52.703   95.701    0.9934     4.457    listed_supply_kg
+       Random Forest Regressor       Test  51.714   91.871    0.9938     4.321    listed_supply_kg
+   Gradient Boosting Regressor      Train  42.014   64.257    0.9971     3.522    listed_supply_kg
+   Gradient Boosting Regressor Validation  50.810   91.282    0.9940     4.297    listed_supply_kg
+   Gradient Boosting Regressor       Test  51.566   91.070    0.9939     4.309    listed_supply_kg
+HistGradientBoosting Regressor      Train  45.676   73.986    0.9962     3.829    listed_supply_kg
+HistGradientBoosting Regressor Validation  50.785   92.017    0.9939     4.294    listed_supply_kg
+HistGradientBoosting Regressor       Test  50.266   86.119    0.9946     4.200    listed_supply_kg
+       Random Forest Regressor      Train  25.156   45.350    0.9984     2.340 collected_supply_kg
+       Random Forest Regressor Validation  50.679   92.976    0.9931     4.691 collected_supply_kg
+       Random Forest Regressor       Test  50.719   89.828    0.9933     4.742 collected_supply_kg
+   Gradient Boosting Regressor      Train  40.995   62.805    0.9969     3.813 collected_supply_kg
+   Gradient Boosting Regressor Validation  49.960   89.895    0.9935     4.624 collected_supply_kg
+   Gradient Boosting Regressor       Test  50.450   89.906    0.9933     4.717 collected_supply_kg
+HistGradientBoosting Regressor      Train  44.681   72.756    0.9959     4.156 collected_supply_kg
+HistGradientBoosting Regressor Validation  50.695   92.012    0.9932     4.692 collected_supply_kg
+HistGradientBoosting Regressor       Test  49.626   85.646    0.9940     4.640 collected_supply_kg
+
+3. SYNTHETIC DATA & PRODUCTION FORECASTING CAVEAT
+--------------------------------------------------------------------------------
+IMPORTANT NOTICE:
+The performance metrics recorded herein (including high R² and low WAPE)
+reflect training and validation upon a carefully constructed synthetic dataset.
+Synthetic data was generated using theoretical urban hunger and food donation
+heuristics with controlled Gaussian noise and modeled seasonal/festival factors.
+WHILE THE STATISTICAL PATTERNS ARE DOMAIN-REALISTIC, THESE METRICS DO NOT
+REPRESENT PROVEN REAL-WORLD ACCURACY UNDER ACTUAL OPERATIONAL CONDITIONS.
+Prior to full-scale automated logistics dispatch, Jivahar must execute a
+cold-start observation period, collecting real-world donor listings, actual NGO
+beneficiary rollouts, and ground collection logs to fine-tune these models.
+
+4. MODEL ARCHITECTURE & POST-PROCESSING CONSTRAINTS
+--------------------------------------------------------------------------------
+- Model 1 (Demand): Predicts required kg using beneficiary counts, meals per day,
+  NGO capacity, lag demand, historical rolling averages, and calendar flags.
+- Model 2 (Supply Listed): Predicts gross food volume offered by donors.
+- Model 3 (Supply Collected): Predicts net recoverable food volume.
+- Hard Physical Invariant: The inference pipeline enforces that
+  Collected Supply (kg) <= Listed Supply (kg) under all operational inputs.
+================================================================================

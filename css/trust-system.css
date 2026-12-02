@@ -1,0 +1,597 @@
+/* ==============================================================================
+   JIVAHAR BAYESIAN TRUST SCORING & MULTI-ROLE FEEDBACK SYSTEM STYLES
+   ============================================================================== */
+
+/* --- Dynamic Bayesian Trust Badges --- */
+.trust-badge-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    vertical-align: middle;
+}
+
+.bayesian-trust-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: default;
+    user-select: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.bayesian-trust-badge i {
+    font-size: 13px;
+}
+
+.bayesian-trust-badge .badge-score-pill {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-left: 2px;
+}
+
+/* 1. Platinum Tier (>= 90): Gold/Green Shimmering Aura */
+.badge-platinum-glow {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 50%, #fef3c7 100%);
+    color: #065f46;
+    border: 1.5px solid #10b981;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.35), 0 2px 4px rgba(0, 0, 0, 0.04);
+    animation: platinumPulse 3s infinite ease-in-out;
+}
+
+.badge-platinum-glow::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(60deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%);
+    transform: rotate(30deg);
+    animation: platinumShimmer 4s infinite linear;
+}
+
+.badge-platinum-glow .badge-score-pill {
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+@keyframes platinumPulse {
+    0%, 100% {
+        box-shadow: 0 0 12px rgba(16, 185, 129, 0.35), 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+    50% {
+        box-shadow: 0 0 22px rgba(16, 185, 129, 0.6), 0 0 10px rgba(245, 158, 11, 0.3);
+    }
+}
+
+@keyframes platinumShimmer {
+    0% { transform: translateX(-150%) rotate(30deg); }
+    100% { transform: translateX(150%) rotate(30deg); }
+}
+
+/* 2. Trusted Community Member Tier (75 - 89.9): Radiant Blue Badge */
+.badge-trusted-blue {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    color: #1e40af;
+    border: 1.5px solid #3b82f6;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.25);
+    animation: bluePulse 4s infinite ease-in-out;
+}
+
+.badge-trusted-blue .badge-score-pill {
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
+@keyframes bluePulse {
+    0%, 100% { box-shadow: 0 0 8px rgba(59, 130, 246, 0.2); }
+    50% { box-shadow: 0 0 16px rgba(59, 130, 246, 0.45); }
+}
+
+/* 3. Standard Member Tier (50 - 74.9): Slate / Neutral */
+.badge-standard-slate {
+    background: #f8fafc;
+    color: #334155;
+    border: 1.5px solid #94a3b8;
+}
+
+.badge-standard-slate .badge-score-pill {
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+/* 4. Under Review / High Risk Tier (< 50): Amber / Red Alert */
+.badge-risk-warning {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    color: #991b1b;
+    border: 1.5px solid #ef4444;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+    animation: alertPulse 2s infinite ease-in-out;
+}
+
+.badge-risk-warning .badge-score-pill {
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+}
+
+@keyframes alertPulse {
+    0%, 100% { box-shadow: 0 0 8px rgba(239, 68, 68, 0.3); }
+    50% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.65); }
+}
+
+/* --- Trust Dashboard Widget Card --- */
+.trust-summary-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+.trust-summary-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #10b981 0%, #3b82f6 50%, #8b5cf6 100%);
+}
+
+.trust-card-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr 300px;
+    gap: 24px;
+    align-items: center;
+}
+
+@media (max-width: 1024px) {
+    .trust-card-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+/* Circular Score Gauge */
+.trust-gauge-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+}
+
+.trust-gauge-circle {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.trust-gauge-circle svg {
+    transform: rotate(-90deg);
+}
+
+.gauge-bg {
+    fill: none;
+    stroke: #e2e8f0;
+    stroke-width: 10;
+}
+
+.gauge-fill {
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1.2s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.5s ease;
+}
+
+.gauge-center-text {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.gauge-score-num {
+    font-size: 32px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1;
+}
+
+.gauge-score-max {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+/* Category Ratings Breakdown Bars */
+.criteria-bars-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.criteria-bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.criteria-bar-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.criteria-bar-track {
+    height: 8px;
+    background: #f1f5f9;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.criteria-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fill-emerald { background: linear-gradient(90deg, #34d399, #10b981); }
+.fill-blue { background: linear-gradient(90deg, #60a5fa, #3b82f6); }
+.fill-purple { background: linear-gradient(90deg, #a78bfa, #8b5cf6); }
+.fill-amber { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+
+/* Evidence Chips Group */
+.evidence-chips-panel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.evidence-chip-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #475569;
+}
+
+.evidence-chip-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.evidence-chip-val {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* --- Interactive Star Ratings --- */
+.star-rating-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: #f59e0b;
+    font-size: 13px;
+}
+
+.star-rating-display .empty {
+    color: #cbd5e1;
+}
+
+.star-picker-container {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.star-picker-btn {
+    background: none;
+    border: none;
+    font-size: 26px;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: transform 0.15s ease, color 0.15s ease;
+    padding: 2px;
+}
+
+.star-picker-btn:hover,
+.star-picker-btn.active {
+    color: #f59e0b;
+    transform: scale(1.15);
+}
+
+.star-picker-btn:active {
+    transform: scale(0.95);
+}
+
+/* --- Feedback Card & Review Stream --- */
+.feedbacks-stream-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.feedback-card-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    transition: all 0.2s ease;
+}
+
+.feedback-card-item:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+}
+
+.feedback-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.reviewer-meta-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.reviewer-avatar-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.avatar-recipient { background: linear-gradient(135deg, #10b981, #059669); }
+.avatar-courier { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+.avatar-volunteer { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+
+.role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.role-recipient { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+.role-courier { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+.role-volunteer { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; }
+
+.feedback-comment-text {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #334155;
+    margin: 8px 0 12px 0;
+}
+
+.feedback-criteria-mini-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: #64748b;
+    background: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+/* --- Feedback Submission Modal --- */
+.feedback-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.feedback-modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.feedback-modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 580px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.feedback-modal-overlay.active .feedback-modal-card {
+    transform: translateY(0) scale(1);
+}
+
+.feedback-modal-header {
+    background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+    color: #ffffff;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.feedback-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.feedback-modal-header p {
+    margin: 4px 0 0 0;
+    font-size: 12px;
+    color: #bbf7d0;
+}
+
+.feedback-modal-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.feedback-modal-close:hover {
+    background: rgba(255, 255, 255, 0.35);
+}
+
+.feedback-modal-body {
+    padding: 24px;
+    max-height: 75vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.criteria-input-group {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.criteria-input-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.criteria-input-desc {
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.feedback-textarea {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+}
+
+.feedback-textarea:focus {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+.feedback-modal-footer {
+    padding: 16px 24px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-rate-donor {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+    transition: all 0.2s ease;
+}
+
+.btn-rate-donor:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45);
+}
+
+.badge-reviewed {
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+

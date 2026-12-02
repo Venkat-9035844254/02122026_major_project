@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jivahar - Admin Dashboard</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/trust-system.css?v=1.0">
+    <script src="js/trust-scoring.js?v=1.0"></script>
+    <style>
+        /* Base Structural Styles from previous step */
+        :root {
+            --sidebar-width: 260px;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dash-bg);
+            color: var(--dash-text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Sidebar Styles --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #fff;
+            border-right: 1px solid var(--dash-border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 200;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 24px;
+            height: 72px;
+            box-sizing: border-box;
+            border-bottom: 1px solid var(--dash-border);
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--dash-primary);
+            color: #fff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2);
+            flex-shrink: 0;
+        }
+
+        .map-tooltip {
+            position: absolute;
+            background: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            top: -40px;
+            left: -50px;
+            white-space: nowrap;
+        }
+
+        @keyframes ping {
+            75%, 100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--dash-primary);
+            line-height: 1.1;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-tagline {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--dash-text-muted);
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            padding: 20px 16px;
+            gap: 6px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        /* Hide scrollbar for sidebar */
+        .sidebar-menu::-webkit-scrollbar { width: 0px; }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--dash-text-muted);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .menu-item i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .menu-item:hover {
+            background: #f1f5f9;
+            color: var(--dash-text-main);
+        }
+
+        .menu-item.active {
+            background: var(--dash-primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2);
+        }
+        
+        .menu-item.active i {
+            color: #fff;
+        }
+        
+        .menu-item.has-badge {
+            justify-content: space-between;
+        }
+        .menu-badge {
+            background: var(--dash-primary);
+            color: #fff;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 12px;
+        }
+
+        /* --- Main Layout --- */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- Topbar Styles --- */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 0 32px;
+            border-bottom: 1px solid var(--dash-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: 72px;
+            box-sizing: border-box;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .help-btn {
+            background: #fff;
+            border: 1px solid var(--dash-border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--dash-text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .help-btn:hover {
+            background: var(--dash-bg);
+            border-color: #cbd5e1;
+        }
+
+        .notification-icon {
+            position: relative;
+            font-size: 20px;
+            color: var(--dash-text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .notification-icon:hover { color: var(--dash-primary); }
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -6px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #fff;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding-left: 20px;
+            border-left: 1px solid var(--dash-border);
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--dash-primary-light);
+            color: var(--dash-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .user-name { font-size: 14px; font-weight: 700; color: var(--dash-text-main); }
+        .user-role { font-size: 11px; font-weight: 700; color: var(--dash-text-muted); text-transform: uppercase; }
+
+        /* --- Page Content Area --- */
+        .content-area {
+            flex: 1;
+            padding: 28px 32px;
+            overflow-y: auto;
+        }
+
+        /* Filter Pills */
+        .filter-pills-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .filter-pill {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--dash-border);
+            background: #fff;
+            color: var(--dash-text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .filter-pill:hover {
+            background: #f1f5f9;
+            color: var(--dash-text-main);
+        }
+        .filter-pill.active {
+            background: #15803d;
+            color: #fff;
+            border-color: #15803d;
+            box-shadow: 0 2px 8px rgba(21, 128, 61, 0.25);
+        }
+
+        /* Role Badges */
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: capitalize;
+            letter-spacing: 0.3px;
+        }
+        .role-badge-donor { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .role-badge-ngo { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .role-badge-volunteer { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .role-badge-manufacturer { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+        .role-badge-admin { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+        /* Action Buttons */
+        .btn-view-user {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-view-user:hover {
+            background: #dcfce7;
+            border-color: #86efac;
+        }
+        .btn-remove-user {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-remove-user:hover {
+            background: #dc2626;
+            color: #fff;
+            border-color: #dc2626;
+        }
+
+        /* Search input bar */
+        .admin-search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+        .admin-search-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        .admin-search-input {
+            width: 100%;
+            padding: 10px 14px 10px 38px;
+            border-radius: 12px;
+            border: 1px solid var(--dash-border);
+            font-size: 13px;
+            outline: none;
+            box-sizing: border-box;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .admin-search-input:focus {
+            border-color: #15803d;
+            box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+        }
+
+        /* Modal Overlay & Box */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 820px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            animation: modalFadeIn 0.2s ease;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--dash-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+        }
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--dash-border);
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 0 0 20px 20px;
+        }
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+        }
+        /* --- Floating AI Chatbot Widget Styles --- */
+        #admin-chatbot-launcher {
+            position: fixed;
+            bottom: 24px;
+            right: 28px;
+            z-index: 990;
+            background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            border-radius: 32px;
+            box-shadow: 0 10px 25px -4px rgba(5, 150, 105, 0.4), 0 4px 6px -2px rgba(5, 150, 105, 0.2);
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 700;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            user-select: none;
+        }
+        #admin-chatbot-launcher:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 16px 32px -4px rgba(5, 150, 105, 0.5);
+        }
+        .chatbot-pulse-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #4ade80;
+            box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+            animation: chatPulse 2s infinite;
+        }
+        @keyframes chatPulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+        }
+
+        #admin-chatbot-window {
+            position: fixed;
+            bottom: 84px;
+            right: 28px;
+            z-index: 995;
+            width: 390px;
+            max-width: calc(100vw - 36px);
+            height: 520px;
+            max-height: calc(100vh - 120px);
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(226, 232, 240, 0.9);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: chatSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes chatSlideUp {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .chatbot-header {
+            padding: 14px 18px;
+            background: #0f172a;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .chatbot-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 15px;
+        }
+        .chatbot-status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+        }
+        .chatbot-header-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #cbd5e1;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .chatbot-header-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        .chatbot-quick-pills {
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+        }
+        .chatbot-quick-pills::-webkit-scrollbar { display: none; }
+        .chatbot-quick-pills button {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+        .chatbot-quick-pills button:hover {
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #065f46;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #fafaf9;
+        }
+        .chat-msg {
+            display: flex;
+            flex-direction: column;
+            max-width: 86%;
+            animation: msgFadeIn 0.2s ease;
+        }
+        @keyframes msgFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-msg.bot-msg {
+            align-self: flex-start;
+        }
+        .chat-msg.user-msg {
+            align-self: flex-end;
+        }
+        .chat-bubble {
+            padding: 10px 14px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+        .bot-msg .chat-bubble {
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: 14px 14px 14px 2px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .bot-msg .chat-bubble p { margin: 0 0 6px 0; }
+        .bot-msg .chat-bubble p:last-child { margin-bottom: 0; }
+        .bot-msg .chat-bubble ul { margin: 4px 0 6px 18px; padding: 0; }
+        .bot-msg .chat-bubble li { margin-bottom: 3px; }
+        .user-msg .chat-bubble {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #ffffff;
+            border-radius: 14px 14px 2px 14px;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+        }
+        .chat-time {
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 3px;
+        }
+        .bot-msg .chat-time { align-self: flex-start; margin-left: 4px; }
+        .user-msg .chat-time { align-self: flex-end; margin-right: 4px; }
+
+        .chatbot-typing {
+            padding: 6px 14px 10px;
+            background: #fafaf9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #e2e8f0;
+            padding: 6px 10px;
+            border-radius: 12px;
+        }
+        .typing-indicator span {
+            width: 6px;
+            height: 6px;
+            background: #64748b;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .chatbot-input-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+        }
+        .chatbot-input-area input {
+            flex: 1;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 8px 14px;
+            font-size: 12.5px;
+            outline: none;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .chatbot-input-area input:focus {
+            border-color: #059669;
+            box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+        }
+        .chatbot-input-area button {
+            background: #059669;
+            border: none;
+            color: #ffffff;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .chatbot-input-area button:hover {
+            background: #047857;
+            transform: scale(1.05);
+        }
+        .chatbot-footer-caption {
+            font-size: 10px;
+            color: #94a3b8;
+            text-align: center;
+            padding: 4px 8px 8px;
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">
+                <i class="fa-solid fa-bowl-food"></i>
+            </div>
+            <div class="logo-text">
+                <span class="brand-name">Jivahar</span>
+                <span class="brand-tagline">Serving Life Through Meals</span>
+            </div>
+        </div>
+
+        
+        <nav class="sidebar-menu">
+            <a href="#" class="menu-item active" data-tab="overview" onclick="AdminPanel.switchTab('overview', this); return false;">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Platform Overview</span>
+            </a>
+            <a href="#" class="menu-item" data-tab="users" onclick="AdminPanel.switchTab('users', this); return false;">
+                <i class="fa-solid fa-users"></i>
+                <span>User Management</span>
+            </a>
+            <a href="#" class="menu-item has-badge" data-tab="donations" onclick="AdminPanel.switchTab('donations', this); return false;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <i class="fa-solid fa-box-open"></i>
+                    <span>All Donations</span>
+                </div>
+            </a>
+            <a href="#" class="menu-item" data-tab="ngos" onclick="AdminPanel.switchTab('ngos', this); return false;">
+                <i class="fa-solid fa-building-ngo"></i>
+                <span>NGO Partners</span>
+            </a>
+            <a href="#" class="menu-item" data-tab="security" onclick="AdminPanel.switchTab('security', this); return false;">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Security Logs</span>
+            </a>
+            <a href="#" class="menu-item" data-tab="feedbacks" onclick="AdminPanel.switchTab('feedbacks', this); return false;">
+                <i class="fa-solid fa-award"></i>
+                <span>Trust Governance</span>
+            </a>
+            <a href="#" class="menu-item has-badge" data-tab="intelligence" onclick="AdminPanel.switchTab('intelligence', this); return false;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <i class="fa-solid fa-brain" style="color:#8b5cf6;"></i>
+                    <span>AI Food Intelligence</span>
+                </div>
+                <span class="menu-badge" style="background:linear-gradient(135deg, #8b5cf6, #ec4899); font-size:10px; font-weight:700;">PREDICT</span>
+            </a>
+            <a href="#" class="menu-item has-badge" data-tab="q1-research" onclick="AdminPanel.switchTab('q1-research', this); return false;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <i class="fa-solid fa-microscope" style="color:#0ea5e9;"></i>
+                    <span>Q1 Research Suite</span>
+                </div>
+                <span class="menu-badge" style="background:linear-gradient(135deg, #0284c7, #2563eb); font-size:10px; font-weight:700;">11 INNOVATIONS</span>
+            </a>
+            <a href="#" class="menu-item" onclick="AdminChatbot.toggle(); return false;" id="menu-ai-assistant">
+                <i class="fa-solid fa-robot" style="color:#059669;"></i>
+                <span>AI Assistant</span>
+                <span class="menu-badge" style="background:#059669; font-size:10px;">OLLAMA</span>
+            </a>
+            
+            <div style="margin-top:auto;"></div>
+            
+            <a href="#" class="menu-item" onclick="JivaharAuth.logout(); return false;">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+
+        
+        <!-- Bottom Actions (Help, Settings) -->
+        <div style="border-top: 1px solid var(--dash-border); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px;">
+            <a href="#" id="tab-help-support" class="menu-item" style="padding: 8px 12px; margin: 0;">
+                <i class="fa-regular fa-circle-question"></i>
+                Help & Support
+            </a>
+            <a href="#" id="tab-settings" class="menu-item" style="padding: 8px 12px; margin: 0;">
+                <i class="fa-solid fa-gear"></i>
+                Settings
+            </a>
+        </div>
+    </aside>
+    
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="topbar-title">
+                    <h1 id="topbar-page-title">Admin Command Center</h1>
+                    <p id="admin-live-clock">Loading live platform clock...</p>
+                </div>
+            </div>
+            
+            <div class="topbar-right">
+                <button class="help-btn" onclick="AdminPanel.refreshAll()">
+                    <i class="fa-solid fa-rotate-right"></i> Refresh Data
+                </button>
+                
+                <div class="notification-icon" onclick="AdminPanel.switchTab('ngos')">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="notification-badge" style="display:none;">0</span>
+                </div>
+
+                <div class="user-profile">
+                    <div class="user-avatar" id="admin-avatar-initial">A</div>
+                    <div class="user-details">
+                        <span class="user-name" id="admin-display-name">Platform Administrator</span>
+                        <span class="user-role">SUPER ADMIN</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="content-area" id="main-content">
+            
+            <!-- 1. VIEW: PLATFORM OVERVIEW & ANALYTICS -->
+            <div id="admin-welcome-view" class="admin-view-panel">
+                <div style="display:flex; flex-direction:column; gap:24px;">
+                
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+                        <div>
+                            <h2 style="margin:0; font-size:24px; font-weight:800; color:var(--dash-text-main);">Platform Real-Time Analytics</h2>
+                            <p style="margin:4px 0 0 0; color:var(--dash-text-muted); font-size:14px;">Live overview of community donations, food safety, user distribution, and bio-fertilizer recycling.</p>
+                        </div>
+                        <div style="display:flex; gap:10px;">
+                            <button class="filter-pill active" onclick="AdminPanel.refreshAll()">
+                                <i class="fa-solid fa-arrows-rotate"></i> Real-time Sync
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4 Top KPI Cards Grid -->
+                    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+                        <div class="stat-card" style="background:#fff; padding:20px; border-radius:16px; border:1px solid var(--dash-border); box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+                            <div class="stat-header" style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+                                <div class="stat-icon green" style="width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#dcfce7; color:#15803d; font-size:18px;"><i class="fa-solid fa-users"></i></div>
+                                <div>
+                                    <span class="stat-label" style="font-weight:700; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Total Users</span>
+                                    <div style="font-size:11px; color:#15803d; font-weight:600;">Across all 4 roles</div>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="admin-stat-total-users" style="font-size:28px; font-weight:800; color:var(--dash-text-main);">0</div>
+                        </div>
+
+                        <div class="stat-card" style="background:#fff; padding:20px; border-radius:16px; border:1px solid var(--dash-border); box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+                            <div class="stat-header" style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+                                <div class="stat-icon orange" style="width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#fef3c7; color:#b45309; font-size:18px;"><i class="fa-solid fa-building-ngo"></i></div>
+                                <div>
+                                    <span class="stat-label" style="font-weight:700; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Pending NGOs</span>
+                                    <div style="font-size:11px; color:#b45309; font-weight:600;">Awaiting verification</div>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="admin-stat-pending-ngos" style="font-size:28px; font-weight:800; color:var(--dash-text-main);">0</div>
+                        </div>
+
+                        <div class="stat-card" style="background:#fff; padding:20px; border-radius:16px; border:1px solid var(--dash-border); box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+                            <div class="stat-header" style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+                                <div class="stat-icon blue" style="width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#dbeafe; color:#1d4ed8; font-size:18px;"><i class="fa-solid fa-truck-fast"></i></div>
+                                <div>
+                                    <span class="stat-label" style="font-weight:700; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Active Donations</span>
+                                    <div style="font-size:11px; color:#1d4ed8; font-weight:600;">In cascade & transit</div>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="admin-stat-active-donations" style="font-size:28px; font-weight:800; color:var(--dash-text-main);">0</div>
+                        </div>
+
+                        <div class="stat-card" style="background:#fff; padding:20px; border-radius:16px; border:1px solid var(--dash-border); box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+                            <div class="stat-header" style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+                                <div class="stat-icon purple" style="width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#f3e8ff; color:#7e22ce; font-size:18px;"><i class="fa-solid fa-leaf"></i></div>
+                                <div>
+                                    <span class="stat-label" style="font-weight:700; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Meals Saved (All Time)</span>
+                                    <div style="font-size:11px; color:#7e22ce; font-weight:600;">Distributed to hungry</div>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="admin-stat-meals-saved" style="font-size:28px; font-weight:800; color:var(--dash-text-main);">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Role Distribution Quick Breakdown Bar -->
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px;">
+                        <div style="background:#fff; border:1px solid var(--dash-border); border-radius:12px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;">
+                            <div>
+                                <span style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Donors</span>
+                                <div id="breakdown-donors" style="font-size:20px; font-weight:800; color:#15803d;">0</div>
+                            </div>
+                            <div style="width:34px; height:34px; border-radius:10px; background:#dcfce7; color:#15803d; display:flex; align-items:center; justify-content:center; font-size:15px;"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--dash-border); border-radius:12px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;">
+                            <div>
+                                <span style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">NGO Partners</span>
+                                <div id="breakdown-ngos" style="font-size:20px; font-weight:800; color:#1d4ed8;">0</div>
+                            </div>
+                            <div style="width:34px; height:34px; border-radius:10px; background:#dbeafe; color:#1d4ed8; display:flex; align-items:center; justify-content:center; font-size:15px;"><i class="fa-solid fa-building-ngo"></i></div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--dash-border); border-radius:12px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;">
+                            <div>
+                                <span style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Volunteers</span>
+                                <div id="breakdown-volunteers" style="font-size:20px; font-weight:800; color:#b45309;">0</div>
+                            </div>
+                            <div style="width:34px; height:34px; border-radius:10px; background:#fef3c7; color:#b45309; display:flex; align-items:center; justify-content:center; font-size:15px;"><i class="fa-solid fa-person-biking"></i></div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--dash-border); border-radius:12px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;">
+                            <div>
+                                <span style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Manufacturers</span>
+                                <div id="breakdown-mfg" style="font-size:20px; font-weight:800; color:#7e22ce;">0</div>
+                            </div>
+                            <div style="width:34px; height:34px; border-radius:10px; background:#f3e8ff; color:#7e22ce; display:flex; align-items:center; justify-content:center; font-size:15px;"><i class="fa-solid fa-industry"></i></div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--dash-border); border-radius:12px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;">
+                            <div>
+                                <span style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Food Waste Recycled</span>
+                                <div id="breakdown-waste-kg" style="font-size:20px; font-weight:800; color:#0f172a;">0 kg</div>
+                            </div>
+                            <div style="width:34px; height:34px; border-radius:10px; background:#dcfce7; color:#166534; display:flex; align-items:center; justify-content:center; font-size:15px;"><i class="fa-solid fa-recycle"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- 2-Column Analytics Overview -->
+                    <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap: 24px;">
+                        
+                        <!-- Left: Live Recent Activity Feed -->
+                        <div class="dash-card" style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+                            <div class="card-header" style="padding:20px 24px; border-bottom:1px solid var(--dash-border); display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <h3 class="card-title" style="margin:0; font-size:16px; font-weight:800; color:#0f172a;">Recent Platform Activity</h3>
+                                    <p style="margin:2px 0 0; font-size:12px; color:var(--dash-text-muted);">Real-time stream of donations, registrations, and bio-recycling</p>
+                                </div>
+                                <button onclick="AdminPanel.switchTab('donations')" style="background:none; border:none; font-size:13px; font-weight:700; color:var(--dash-primary); cursor:pointer;">
+                                    View All <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                            <div style="padding: 0; overflow-x:auto;">
+                                <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
+                                    <tbody id="admin-recent-activity-tbody">
+                                        <tr>
+                                            <td colspan="3" style="padding: 32px; text-align: center; color: var(--dash-text-muted);">
+                                                <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i> Loading platform activity...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right: System Analytics & Breakdown -->
+                        <div style="display:flex; flex-direction:column; gap:20px;">
+                            
+                            <!-- Donation Status Distribution Card -->
+                            <div class="dash-card" style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); box-shadow:0 2px 8px rgba(0,0,0,0.02); padding:22px;">
+                                <h3 style="margin:0 0 16px 0; font-size:15px; font-weight:800; color:#0f172a;">Donation Lifecycle Distribution</h3>
+                                
+                                <div id="admin-analytics-donation-bars" style="display:flex; flex-direction:column; gap:12px;">
+                                    <div>
+                                        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:4px;">
+                                            <span style="color:#1d4ed8;">Active / In Cascade</span>
+                                            <span id="stat-bar-active-count">0</span>
+                                        </div>
+                                        <div style="height:8px; background:#f1f5f9; border-radius:4px; overflow:hidden;">
+                                            <div id="stat-bar-active" style="width:0%; height:100%; background:#1d4ed8; border-radius:4px; transition:width 0.4s;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:4px;">
+                                            <span style="color:#15803d;">Delivered & Fed</span>
+                                            <span id="stat-bar-delivered-count">0</span>
+                                        </div>
+                                        <div style="height:8px; background:#f1f5f9; border-radius:4px; overflow:hidden;">
+                                            <div id="stat-bar-delivered" style="width:0%; height:100%; background:#15803d; border-radius:4px; transition:width 0.4s;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:4px;">
+                                            <span style="color:#7e22ce;">Bio-Fertilizer Recycled (Inedible)</span>
+                                            <span id="stat-bar-recycled-count">0</span>
+                                        </div>
+                                        <div style="height:8px; background:#f1f5f9; border-radius:4px; overflow:hidden;">
+                                            <div id="stat-bar-recycled" style="width:0%; height:100%; background:#7e22ce; border-radius:4px; transition:width 0.4s;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- System Infrastructure Health -->
+                            <div class="dash-card" style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); box-shadow:0 2px 8px rgba(0,0,0,0.02); padding:22px;">
+                                <h3 style="margin:0 0 14px 0; font-size:15px; font-weight:800; color:#0f172a;">Platform Health & Services</h3>
+                                <div style="display:flex; flex-direction:column; gap:10px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
+                                        <span style="color:var(--dash-text-muted);">MongoDB Primary Replica</span>
+                                        <span style="color:#15803d; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Connected</span>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
+                                        <span style="color:var(--dash-text-muted);">YOLOv8 Vision Classifier</span>
+                                        <span style="color:#15803d; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Loaded</span>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
+                                        <span style="color:var(--dash-text-muted);">Ollama Local AI Inference</span>
+                                        <span style="color:#15803d; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Ready</span>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
+                                        <span style="color:var(--dash-text-muted);">Cascading Dispatch Engine</span>
+                                        <span style="color:#15803d; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Active</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. VIEW: USER MANAGEMENT & ACCESS CONTROL -->
+            <div id="user-management-view" class="admin-view-panel" style="display:none; flex-direction:column; gap:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <h2 style="margin:0; font-size:22px; font-weight:800; color:#0f172a;">User Management & Moderation</h2>
+                        <p style="margin:4px 0 0; font-size:13px; color:var(--dash-text-muted);">Monitor registered donors, NGOs, volunteers, and manufacturers. Inspect individual activity dossiers or remove suspicious accounts.</p>
+                    </div>
+                    <div style="font-size:13px; font-weight:700; color:#15803d; background:#dcfce7; padding:6px 14px; border-radius:20px; border:1px solid #bbf7d0;">
+                        <i class="fa-solid fa-shield-halved"></i> Master Moderation Access
+                    </div>
+                </div>
+
+                <!-- Search & Role Filter Toolbar -->
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; background:#fff; padding:16px 20px; border-radius:14px; border:1px solid var(--dash-border);">
+                    <div class="admin-search-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="admin-user-search-input" class="admin-search-input" placeholder="Search by name, email, or phone number..." oninput="AdminPanel.handleUserSearch(this.value)">
+                    </div>
+
+                    <div class="filter-pills-row" id="user-role-filter-pills">
+                        <button class="filter-pill active" onclick="AdminPanel.filterUsersByRole('all', this)">All Users</button>
+                        <button class="filter-pill" onclick="AdminPanel.filterUsersByRole('donor', this)">Donors</button>
+                        <button class="filter-pill" onclick="AdminPanel.filterUsersByRole('ngo', this)">NGOs</button>
+                        <button class="filter-pill" onclick="AdminPanel.filterUsersByRole('volunteer', this)">Volunteers</button>
+                        <button class="filter-pill" onclick="AdminPanel.filterUsersByRole('manufacturer', this)">Manufacturers</button>
+                    </div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="dash-card" style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); overflow:hidden;">
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%; border-collapse:collapse; font-size:13.5px; text-align:left;">
+                            <thead>
+                                <tr style="background:#f8fafc; border-bottom:2px solid var(--dash-border);">
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">User Profile</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Role</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Contact Information</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Location</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Activity Summary</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase; text-align:right;">Admin Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-table-tbody">
+                                <tr>
+                                    <td colspan="6" style="text-align:center; padding:36px; color:var(--dash-text-muted);">
+                                        <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i> Loading platform users...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. VIEW: ALL PLATFORM DONATIONS -->
+            <div id="admin-donations-view" class="admin-view-panel" style="display:none; flex-direction:column; gap:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <h2 style="margin:0; font-size:22px; font-weight:800; color:#0f172a;">All Platform Donations</h2>
+                        <p style="margin:4px 0 0; font-size:13px; color:var(--dash-text-muted);">Real-time monitoring of food donations, AI shelf-life edibility classifications, and distribution cascades.</p>
+                    </div>
+                    <button class="help-btn" onclick="AdminPanel.loadAllDonations()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+                </div>
+
+                <div class="dash-card" style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); overflow:hidden;">
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%; border-collapse:collapse; font-size:13.5px; text-align:left;">
+                            <thead>
+                                <tr style="background:#f8fafc; border-bottom:2px solid var(--dash-border);">
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Donation ID</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Donor Details</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Food Items & Classification</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Pickup Point</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Fulfillment Status</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase; text-align:right;">Logged Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-donations-table-tbody">
+                                <tr>
+                                    <td colspan="6" style="text-align:center; padding:36px; color:var(--dash-text-muted);">
+                                        <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i> Loading all donations...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. VIEW: NGO PARTNERS & APPROVALS -->
+            <div id="ngo-approval-view" class="admin-view-panel" style="display:none; flex-direction:column; gap:24px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <h2 style="margin:0; font-size:22px; font-weight:800; color:#0f172a;">NGO Partners & Verification</h2>
+                        <p style="margin:4px 0 0; font-size:13px; color:var(--dash-text-muted);">Review new NGO partner registration applications, verify credentials, and approve account activations.</p>
+                    </div>
+                    <button class="help-btn" onclick="AdminPanel.loadPendingNGOs()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+                </div>
+                
+                <!-- Pending Approvals Section -->
+                <div class="dash-card" style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); overflow:hidden;">
+                    <div class="card-header" style="padding:16px 20px; border-bottom:1px solid var(--dash-border); background:#fffbeb;">
+                        <h3 class="card-title" style="margin:0; font-size:15px; font-weight:800; color:#b45309;"><i class="fa-solid fa-clock" style="margin-right:6px;"></i> Pending NGO Verification Queue</h3>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--dash-border); background:#f8fafc;">
+                                    <th style="padding: 12px 18px; color: var(--dash-text-muted);">NGO Name</th>
+                                    <th style="padding: 12px 18px; color: var(--dash-text-muted);">Email</th>
+                                    <th style="padding: 12px 18px; color: var(--dash-text-muted);">Phone</th>
+                                    <th style="padding: 12px 18px; color: var(--dash-text-muted); text-align:right;">Verification Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pending-ngo-list">
+                                <tr><td colspan="4" style="text-align:center; padding: 24px;">Loading pending NGOs...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Verified Active NGOs Section -->
+                <div class="dash-card" style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); overflow:hidden;">
+                    <div class="card-header" style="padding:16px 20px; border-bottom:1px solid var(--dash-border);">
+                        <h3 class="card-title" style="margin:0; font-size:15px; font-weight:800; color:#15803d;"><i class="fa-solid fa-circle-check" style="margin-right:6px;"></i> Verified Active NGO Partners</h3>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--dash-border); background:#f8fafc;">
+                                    <th style="padding: 12px 18px; color: var(--dash-text-muted);">Organization</th>
+                                    <th style="padding: 12px 18px; color: var(--dash-text-muted);">Email & Phone</th>
+                                    <th style="padding: 12px 18px; color: var(--dash-text-muted);">Operating Location</th>
+                                    <th style="padding: 12px 18px; color: var(--dash-text-muted);">Status</th>
+                                    <th style="padding: 12px 18px; color: var(--dash-text-muted); text-align:right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="approved-ngo-list">
+                                <tr><td colspan="5" style="text-align:center; padding: 24px;">Loading approved NGOs...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. VIEW: SECURITY & AUDIT LOGS -->
+            <div id="admin-security-view" class="admin-view-panel" style="display:none; flex-direction:column; gap:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <h2 style="margin:0; font-size:22px; font-weight:800; color:#0f172a;">Platform Security & Moderation Logs</h2>
+                        <p style="margin:4px 0 0; font-size:13px; color:var(--dash-text-muted);">Audit records of user removals, administrator moderation actions, and security verifications.</p>
+                    </div>
+                    <button class="help-btn" onclick="AdminPanel.loadSecurityLogs()"><i class="fa-solid fa-rotate-right"></i> Refresh Logs</button>
+                </div>
+
+                <div class="dash-card" style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); overflow:hidden;">
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%; border-collapse:collapse; font-size:13.5px; text-align:left;">
+                            <thead>
+                                <tr style="background:#f8fafc; border-bottom:2px solid var(--dash-border);">
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Action Event</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Target Account</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Role</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Administrative Context</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase; text-align:right;">Recorded Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-security-logs-tbody">
+                                <tr>
+                                    <td colspan="5" style="text-align:center; padding:36px; color:var(--dash-text-muted);">
+                                        <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i> Loading security audit logs...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. VIEW: TRUST GOVERNANCE & MULTI-ROLE PEER FEEDBACKS -->
+            <div id="admin-feedbacks-view" class="admin-view-panel" style="display:none; flex-direction:column; gap:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <h2 style="margin:0; font-size:22px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-award" style="color:#10b981;"></i>
+                            Trust Governance & Peer Reputation Oversight
+                        </h2>
+                        <p style="margin:4px 0 0; font-size:13px; color:var(--dash-text-muted);">
+                            Inspect, filter, and audit community ratings, multi-criteria reviews, and mathematical Bayesian credibility scores across Providers, Recipients, and Couriers.
+                        </p>
+                    </div>
+                    <button class="help-btn" onclick="AdminPanel.loadFeedbacks()"><i class="fa-solid fa-rotate-right"></i> Refresh Feedbacks</button>
+                </div>
+
+                <!-- KPI Metric Cards Grid -->
+                <div class="stats-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
+                    <div class="stat-card" style="background:#fff; border-radius:14px; padding:18px; border:1px solid var(--dash-border);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:12px; font-weight:700; color:var(--dash-text-muted); text-transform:uppercase;">Total Peer Reviews</span>
+                            <div style="width:36px; height:36px; border-radius:10px; background:#eff6ff; color:#2563eb; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                                <i class="fa-solid fa-comments"></i>
+                            </div>
+                        </div>
+                        <div id="stat-admin-feedbacks-total" style="font-size:28px; font-weight:800; color:#0f172a;">0</div>
+                        <div style="font-size:11.5px; color:#64748b; margin-top:4px;">Platform-wide submissions</div>
+                    </div>
+
+                    <div class="stat-card" style="background:#fff; border-radius:14px; padding:18px; border:1px solid var(--dash-border);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:12px; font-weight:700; color:var(--dash-text-muted); text-transform:uppercase;">Community Average</span>
+                            <div style="width:36px; height:36px; border-radius:10px; background:#fef3c7; color:#d97706; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                        </div>
+                        <div id="stat-admin-feedbacks-avg" style="font-size:28px; font-weight:800; color:#0f172a;">0.0 / 5.0</div>
+                        <div style="font-size:11.5px; color:#64748b; margin-top:4px;">Weighted star aggregate</div>
+                    </div>
+
+                    <div class="stat-card" style="background:#fff; border-radius:14px; padding:18px; border:1px solid var(--dash-border);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:12px; font-weight:700; color:var(--dash-text-muted); text-transform:uppercase;">Positive Ratio</span>
+                            <div style="width:36px; height:36px; border-radius:10px; background:#ecfdf5; color:#059669; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                                <i class="fa-solid fa-thumbs-up"></i>
+                            </div>
+                        </div>
+                        <div id="stat-admin-feedbacks-positive" style="font-size:28px; font-weight:800; color:#0f172a;">0%</div>
+                        <div style="font-size:11.5px; color:#64748b; margin-top:4px;">Reviews with ≥ 4.0 stars</div>
+                    </div>
+
+                    <div class="stat-card" style="background:#fff; border-radius:14px; padding:18px; border:1px solid var(--dash-border);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:12px; font-weight:700; color:var(--dash-text-muted); text-transform:uppercase;">High-Risk Entities</span>
+                            <div style="width:36px; height:36px; border-radius:10px; background:#fef2f2; color:#ef4444; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </div>
+                        <div id="stat-admin-feedbacks-high-risk" style="font-size:28px; font-weight:800; color:#ef4444;">0</div>
+                        <div style="font-size:11.5px; color:#64748b; margin-top:4px;">Trust score &lt; 50 / disputed</div>
+                    </div>
+                </div>
+
+                <!-- Filter Toolbar -->
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#fff; padding:14px 18px; border-radius:12px; border:1px solid var(--dash-border);">
+                    <div style="display:flex; align-items:center; gap:10px; background:#f8fafc; border:1px solid var(--dash-border); border-radius:8px; padding:6px 14px; width:300px;">
+                        <i class="fa-solid fa-magnifying-glass" style="color:#94a3b8;"></i>
+                        <input type="text" id="admin-feedback-search-input" placeholder="Search review, donor, or order ID..." oninput="AdminPanel.handleFeedbackSearch(this.value)" style="border:none; background:transparent; font-size:13px; outline:none; width:100%;">
+                    </div>
+
+                    <div style="display:flex; gap:8px;" id="admin-feedback-role-filter-group">
+                        <button type="button" class="btn" style="background:#16a34a; color:#fff; border-radius:20px; font-size:12px; font-weight:700; padding:6px 14px; border:none; cursor:pointer;" onclick="AdminPanel.filterFeedbacksByRole('all', this)">All Roles</button>
+                        <button type="button" class="btn" style="background:#f1f5f9; color:#475569; border-radius:20px; font-size:12px; font-weight:600; padding:6px 14px; border:1px solid var(--dash-border); cursor:pointer;" onclick="AdminPanel.filterFeedbacksByRole('recipient', this)">Recipients / NGOs</button>
+                        <button type="button" class="btn" style="background:#f1f5f9; color:#475569; border-radius:20px; font-size:12px; font-weight:600; padding:6px 14px; border:1px solid var(--dash-border); cursor:pointer;" onclick="AdminPanel.filterFeedbacksByRole('courier', this)">Couriers / Volunteers</button>
+                    </div>
+
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <select id="admin-feedback-rating-select" onchange="AdminPanel.filterFeedbacksByRating(this.value)" style="padding:6px 12px; border-radius:8px; border:1px solid var(--dash-border); font-size:12.5px; background:#fff; outline:none;">
+                            <option value="all">All Ratings</option>
+                            <option value="5">5 Stars</option>
+                            <option value="4">4 Stars</option>
+                            <option value="low">1-3 Stars (Critical)</option>
+                        </select>
+
+                        <select id="admin-feedback-sort-select" onchange="AdminPanel.changeFeedbackSort(this.value)" style="padding:6px 12px; border-radius:8px; border:1px solid var(--dash-border); font-size:12.5px; background:#fff; outline:none;">
+                            <option value="date-desc">Newest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="rating-desc">Highest Rating</option>
+                            <option value="rating-asc">Lowest Rating</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Feedbacks Table Card -->
+                <div class="dash-card" style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); overflow:hidden;">
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%; border-collapse:collapse; font-size:13.5px; text-align:left;">
+                            <thead>
+                                <tr style="background:#f8fafc; border-bottom:2px solid var(--dash-border);">
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Ref & Date</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Evaluated Provider</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Reviewer & Role</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Criteria Breakdown</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase;">Qualitative Review</th>
+                                    <th style="padding:14px 18px; color:var(--dash-text-muted); font-size:12px; text-transform:uppercase; text-align:right;">Governance Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-feedbacks-table-tbody">
+                                <tr>
+                                    <td colspan="6" style="text-align:center; padding:36px; color:var(--dash-text-muted);">
+                                        <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i> Loading platform feedback records...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. VIEW: JIVAHAR INTELLIGENCE - AI DEMAND & SUPPLY FORECASTING -->
+            <div id="admin-intelligence-view" class="admin-view-panel" style="display:none; flex-direction:column; gap:20px;">
+                <!-- Header -->
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <h2 style="margin:0; font-size:22px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:10px;">
+                            <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg, #8b5cf6, #ec4899); color:#fff; font-size:16px;">
+                                <i class="fa-solid fa-brain"></i>
+                            </span>
+                            Jivahar Intelligence: AI Food Demand & Supply Forecasting
+                        </h2>
+                        <p style="margin:4px 0 0; font-size:13px; color:var(--dash-text-muted);">
+                            HistGradientBoosting regressors (R² ≥ 0.99) projecting daily food demand, listed vs collected supply, and dynamic redistribution routing across Ballari, Karnataka.
+                        </p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:6px; background:#fff; padding:6px 12px; border-radius:10px; border:1px solid var(--dash-border);">
+                            <i class="fa-regular fa-calendar" style="color:#64748b; font-size:13px;"></i>
+                            <input type="date" id="intel-forecast-date" style="border:none; outline:none; font-size:13px; color:#1e293b; font-weight:600;" onchange="AdminPanel.loadIntelligenceDashboard(this.value)">
+                        </div>
+                        <button class="help-btn" onclick="AdminPanel.loadIntelligenceDashboard()" style="background:#8b5cf6; color:#fff; border-color:#7c3aed;">
+                            <i class="fa-solid fa-rotate-right"></i> Run Forecast
+                        </button>
+                        <button class="help-btn" onclick="AdminPanel.showModelSpecsModal()">
+                            <i class="fa-solid fa-microchip"></i> Model Accuracy Specs
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Metric Cards Grid -->
+                <div class="stats-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px;">
+                    <!-- City Status -->
+                    <div class="stat-card" style="background:#fff; border-radius:14px; padding:18px; border:1px solid var(--dash-border);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:12px; font-weight:700; color:var(--dash-text-muted); text-transform:uppercase;">City Food Balance</span>
+                            <div style="width:36px; height:36px; border-radius:10px; background:#f5f3ff; color:#8b5cf6; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                                <i class="fa-solid fa-city"></i>
+                            </div>
+                        </div>
+                        <div id="stat-intel-city-status" style="font-size:24px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                            <span class="badge" style="background:#dcfce7; color:#15803d; font-size:14px; padding:4px 10px; border-radius:20px;">SURPLUS</span>
+                        </div>
+                        <div id="stat-intel-fulfillment" style="font-size:11.5px; color:#64748b; margin-top:4px;">100% Demand Fulfilled</div>
+                    </div>
+
+                    <!-- Total Demand -->
+                    <div class="stat-card" style="background:#fff; border-radius:14px; padding:18px; border:1px solid var(--dash-border);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:12px; font-weight:700; color:var(--dash-text-muted); text-transform:uppercase;">Predicted Demand</span>
+                            <div style="width:36px; height:36px; border-radius:10px; background:#eff6ff; color:#2563eb; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                                <i class="fa-solid fa-utensils"></i>
+                            </div>
+                        </div>
+                        <div id="stat-intel-total-demand" style="font-size:24px; font-weight:800; color:#0f172a;">0 kg</div>
+                        <div id="stat-intel-total-meals" style="font-size:11.5px; color:#64748b; margin-top:4px;">~0 meals needed</div>
+                    </div>
+
+                    <!-- Total Collected Supply -->
+                    <div class="stat-card" style="background:#fff; border-radius:14px; padding:18px; border:1px solid var(--dash-border);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:12px; font-weight:700; color:var(--dash-text-muted); text-transform:uppercase;">Collected Supply</span>
+                            <div style="width:36px; height:36px; border-radius:10px; background:#ecfdf5; color:#059669; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                                <i class="fa-solid fa-boxes-stacked"></i>
+                            </div>
+                        </div>
+                        <div id="stat-intel-collected-supply" style="font-size:24px; font-weight:800; color:#059669;">0 kg</div>
+                        <div id="stat-intel-listed-supply" style="font-size:11.5px; color:#64748b; margin-top:4px;">of 0 kg listed (100%)</div>
+                    </div>
+
+                    <!-- Net Balance -->
+                    <div class="stat-card" style="background:#fff; border-radius:14px; padding:18px; border:1px solid var(--dash-border);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:12px; font-weight:700; color:var(--dash-text-muted); text-transform:uppercase;">Net Redistribution Balance</span>
+                            <div style="width:36px; height:36px; border-radius:10px; background:#fef3c7; color:#d97706; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                            </div>
+                        </div>
+                        <div id="stat-intel-net-balance" style="font-size:24px; font-weight:800; color:#0f172a;">+0 kg</div>
+                        <div id="stat-intel-net-meals" style="font-size:11.5px; color:#64748b; margin-top:4px;">~0 surplus meals</div>
+                    </div>
+
+                    <!-- Cluster Breakdown -->
+                    <div class="stat-card" style="background:#fff; border-radius:14px; padding:18px; border:1px solid var(--dash-border);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:12px; font-weight:700; color:var(--dash-text-muted); text-transform:uppercase;">Locality Clusters</span>
+                            <div style="width:36px; height:36px; border-radius:10px; background:#fdf2f8; color:#db2777; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                                <i class="fa-solid fa-map-location-dot"></i>
+                            </div>
+                        </div>
+                        <div id="stat-intel-clusters-count" style="font-size:20px; font-weight:800; color:#0f172a;">10 Surplus · 2 Deficit</div>
+                        <div style="font-size:11.5px; color:#64748b; margin-top:4px;">12 Ballari micro-zones</div>
+                    </div>
+                </div>
+
+                <!-- AI Redistribution Matrix (Dynamic Proximity Routing Recommendations) -->
+                <div style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                        <div>
+                            <h3 style="margin:0; font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                                <i class="fa-solid fa-route" style="color:#8b5cf6;"></i>
+                                AI Optimal Food Redistribution Matrix (Hub-and-Spoke Routing)
+                            </h3>
+                            <p style="margin:3px 0 0; font-size:12.5px; color:var(--dash-text-muted);">
+                                Dynamic proximity-weighted optimization routing surplus produce from high-supply hubs to acute hunger pockets.
+                            </p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span id="intel-routes-summary-badge" style="background:#f5f3ff; color:#7c3aed; font-size:12px; font-weight:700; padding:4px 10px; border-radius:16px; border:1px solid #ddd6fe;">
+                                <i class="fa-solid fa-arrows-split-up-and-left"></i> 0 Recommended Routes
+                            </span>
+                            <span id="intel-carbon-badge" style="background:#ecfdf5; color:#059669; font-size:12px; font-weight:700; padding:4px 10px; border-radius:16px; border:1px solid #a7f3d0;">
+                                <i class="fa-solid fa-leaf"></i> 0 kg CO₂ Saved
+                            </span>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x:auto;">
+                        <table class="data-table" style="width:100%; border-collapse:collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="padding:12px; text-align:left; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Source (Surplus Hub)</th>
+                                    <th style="padding:12px; text-align:left; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Target (Deficit Zone)</th>
+                                    <th style="padding:12px; text-align:left; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Transfer Volume</th>
+                                    <th style="padding:12px; text-align:left; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Distance & Transit</th>
+                                    <th style="padding:12px; text-align:left; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Eco Impact</th>
+                                    <th style="padding:12px; text-align:left; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Logistics Tactical Directive</th>
+                                </tr>
+                            </thead>
+                            <tbody id="intel-routes-tbody">
+                                <tr>
+                                    <td colspan="6" style="text-align:center; padding:32px; color:var(--dash-text-muted);">
+                                        <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i> Computing optimal redistribution routes...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 12 Ballari Locality Cluster Overview Table -->
+                <div style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                        <div>
+                            <h3 style="margin:0; font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                                <i class="fa-solid fa-layer-group" style="color:#0284c7;"></i>
+                                Locality Cluster Forecast Matrix (12 Ballari Micro-Zones)
+                            </h3>
+                            <p style="margin:3px 0 0; font-size:12.5px; color:var(--dash-text-muted);">
+                                Breakdown of predicted daily demand, collected supply, and hunger deficits across all simulated geographical clusters.
+                            </p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <button class="role-filter-btn active" id="filter-intel-all" onclick="AdminPanel.filterIntelligenceLocalities('all')">All (12)</button>
+                            <button class="role-filter-btn" id="filter-intel-surplus" onclick="AdminPanel.filterIntelligenceLocalities('surplus')">Surplus Hubs</button>
+                            <button class="role-filter-btn" id="filter-intel-deficit" onclick="AdminPanel.filterIntelligenceLocalities('deficit')">Deficit Zones</button>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x:auto;">
+                        <table class="data-table" style="width:100%; border-collapse:collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="padding:12px; text-align:left; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Locality</th>
+                                    <th style="padding:12px; text-align:left; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Category & Demographics</th>
+                                    <th style="padding:12px; text-align:right; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Predicted Demand</th>
+                                    <th style="padding:12px; text-align:right; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Collected Supply</th>
+                                    <th style="padding:12px; text-align:right; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Net Balance</th>
+                                    <th style="padding:12px; text-align:center; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Status</th>
+                                    <th style="padding:12px; text-align:center; font-size:12px; font-weight:700; color:#64748b; background:#f8fafc; border-bottom:1px solid var(--dash-border);">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="intel-localities-tbody">
+                                <tr>
+                                    <td colspan="7" style="text-align:center; padding:32px; color:var(--dash-text-muted);">
+                                        <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i> Loading locality predictions...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Interactive What-If Scenario Simulator Card -->
+                <div style="background:#fff; border-radius:16px; border:1px solid var(--dash-border); padding:22px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                    <div style="margin-bottom:18px;">
+                        <h3 style="margin:0; font-size:17px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-sliders" style="color:#f59e0b;"></i>
+                            Interactive Policy & Demand Intervention Simulator (What-If AI)
+                        </h3>
+                        <p style="margin:3px 0 0; font-size:13px; color:var(--dash-text-muted);">
+                            Test hypothetical food distribution scenarios (e.g. 50% donor increase, festival food demand spike, or NGO network expansion) to inspect forecasted balance transitions in real time.
+                        </p>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px; margin-bottom:18px; background:#f8fafc; padding:18px; border-radius:12px; border:1px solid #e2e8f0;">
+                        <!-- Select Locality -->
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">Target Locality</label>
+                            <select id="intel-sim-locality" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px; font-weight:600; background:#fff;">
+                                <option value="LOC_02_COWL_BAZAAR">Cowl Bazaar (Deficit Hotspot)</option>
+                                <option value="LOC_05_MILLERPET">Millerpet (Informal Settlement)</option>
+                                <option value="LOC_01_GANDHINAGAR">Gandhinagar (Commercial Hub)</option>
+                                <option value="LOC_12_APMC_YARD">APMC Market Yard (Wholesale Hub)</option>
+                                <option value="LOC_03_BRUCEPET">Brucepet (Mixed Commercial)</option>
+                                <option value="LOC_04_CANTONMENT">Cantonment</option>
+                                <option value="LOC_06_PATEL_NAGAR">Patel Nagar</option>
+                                <option value="LOC_07_RAGHAVENDRA_COLONY">Raghavendra Colony</option>
+                                <option value="LOC_08_SATYANARAYANAPET">Satyanarayanapet</option>
+                                <option value="LOC_09_RADIO_PARK">Radio Park</option>
+                                <option value="LOC_10_HAVAMBHAVI">Havambhavi</option>
+                                <option value="LOC_11_KOLAGAL_ROAD">Kolagal Road</option>
+                            </select>
+                        </div>
+
+                        <!-- Donor Scale -->
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <label style="font-size:12px; font-weight:700; color:#475569;">Active Donors Scale</label>
+                                <span id="intel-sim-donor-val" style="font-size:12px; font-weight:800; color:#8b5cf6;">1.5x</span>
+                            </div>
+                            <input type="range" id="intel-sim-donor-scale" min="0.5" max="3.0" step="0.1" value="1.5" style="width:100%; accent-color:#8b5cf6;" oninput="document.getElementById('intel-sim-donor-val').textContent = this.value + 'x'">
+                            <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#94a3b8; margin-top:2px;">
+                                <span>0.5x (-50%)</span>
+                                <span>1.0x (Baseline)</span>
+                                <span>3.0x (+200%)</span>
+                            </div>
+                        </div>
+
+                        <!-- Beneficiary Scale -->
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <label style="font-size:12px; font-weight:700; color:#475569;">Beneficiaries Load</label>
+                                <span id="intel-sim-beneficiary-val" style="font-size:12px; font-weight:800; color:#0284c7;">1.0x</span>
+                            </div>
+                            <input type="range" id="intel-sim-beneficiary-scale" min="0.5" max="3.0" step="0.1" value="1.0" style="width:100%; accent-color:#0284c7;" oninput="document.getElementById('intel-sim-beneficiary-val').textContent = this.value + 'x'">
+                            <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#94a3b8; margin-top:2px;">
+                                <span>0.5x (-50%)</span>
+                                <span>1.0x (Baseline)</span>
+                                <span>3.0x (+200%)</span>
+                            </div>
+                        </div>
+
+                        <!-- Calendar Toggles -->
+                        <div style="display:flex; flex-direction:column; justify-content:center; gap:8px;">
+                            <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer;">
+                                <input type="checkbox" id="intel-sim-festival" style="accent-color:#f59e0b;">
+                                <span><i class="fa-solid fa-cake-candles" style="color:#f59e0b;"></i> Festival / Celebration Day (+Surge)</span>
+                            </label>
+                            <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer;">
+                                <input type="checkbox" id="intel-sim-weekend" style="accent-color:#3b82f6;">
+                                <span><i class="fa-solid fa-calendar-week" style="color:#3b82f6;"></i> Weekend Commercial Surge</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; justify-content:flex-end; gap:10px; margin-bottom:16px;">
+                        <button class="help-btn" onclick="AdminPanel.runIntelligenceSimulation()" style="background:#0f172a; color:#fff; border-color:#0f172a; font-weight:700;">
+                            <i class="fa-solid fa-play"></i> Simulate Intervention Impact
+                        </button>
+                    </div>
+
+                    <!-- Simulation Impact Container -->
+                    <div id="intel-sim-results" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:18px;">
+                        <!-- Dynamically filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- Q1 SCIENTIFIC RESEARCH & ALGORITHMIC INNOVATION SUITE     -->
+            <!-- (F0, F3, F5, F6, F7, F8, F9, F10, F11, F12, F15)        -->
+            <!-- ======================================================== -->
+            <div id="admin-q1-research-view" class="admin-view-panel" style="display:none; flex-direction:column; gap:24px;">
+                
+                <!-- Main Header -->
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; background:#fff; border-radius:14px; padding:20px 24px; border:1px solid var(--dash-border); box-shadow:var(--dash-shadow);">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                            <span style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg, #0284c7, #2563eb); color:#fff; font-size:18px;">
+                                <i class="fa-solid fa-microscope"></i>
+                            </span>
+                            <h2 style="margin:0; font-size:22px; font-weight:800; color:#0f172a;">Jivahar Q1 Scientific Research & Algorithmic Innovation Suite</h2>
+                            <span style="background:#e0f2fe; color:#0369a1; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:800; text-transform:uppercase;">11 Research Modules Active</span>
+                        </div>
+                        <p style="margin:0; font-size:13px; color:var(--dash-text-muted);">
+                            Peer-reviewed computational models for ecosystem discrete-event simulation, calibrated quantile forecasting, Arrhenius spoilage dispatch, Bayesian trust defenses, FCO compost digital twins, and IPCC carbon accounting.
+                        </p>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="help-btn" onclick="AdminPanel.runF0Benchmark()" style="background:#0284c7; color:#fff; border-color:#0284c7; font-weight:700;">
+                            <i class="fa-solid fa-play"></i> Run F0 Benchmark
+                        </button>
+                        <button class="help-btn" onclick="AdminPanel.verifyF12Blockchain()" style="background:#0f172a; color:#fff; border-color:#0f172a; font-weight:700;">
+                            <i class="fa-solid fa-link"></i> Verify SHA-256 Ledger
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Status Cards Grid -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
+                    <div class="stat-card" style="border-left:4px solid #0284c7;">
+                        <div style="font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase;">Ecosystem Policy Regret (F0)</div>
+                        <div id="q1-stat-regret" style="font-size:24px; font-weight:800; color:#0284c7; margin:6px 0 2px;">0.0%</div>
+                        <div style="font-size:11.5px; color:#64748b;">Aware dispatch vs Oracle</div>
+                    </div>
+                    <div class="stat-card" style="border-left:4px solid #10b981;">
+                        <div style="font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase;">Trust Baseline Prior (F6)</div>
+                        <div style="font-size:24px; font-weight:800; color:#10b981; margin:6px 0 2px;">83.33%</div>
+                        <div style="font-size:11.5px; color:#64748b;">Beta(10, 2) uninformative</div>
+                    </div>
+                    <div class="stat-card" style="border-left:4px solid #f59e0b;">
+                        <div style="font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase;">Compost FCO Compliance (F9)</div>
+                        <div id="q1-stat-fco" style="font-size:24px; font-weight:800; color:#f59e0b; margin:6px 0 2px;">Grade A</div>
+                        <div style="font-size:11.5px; color:#64748b;">&ge; 55&deg;C &gt; 3 days sanitized</div>
+                    </div>
+                    <div class="stat-card" style="border-left:4px solid #8b5cf6;">
+                        <div style="font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase;">IPCC Abated Carbon / 100kg (F10)</div>
+                        <div id="q1-stat-lca" style="font-size:24px; font-weight:800; color:#8b5cf6; margin:6px 0 2px;">170.4 kg CO&sub2;e</div>
+                        <div style="font-size:11.5px; color:#64748b;">95% CI: [134.9, 208.5]</div>
+                    </div>
+                </div>
+
+                <!-- ================= SECTION 1: F0 & F3 ================= -->
+                <div style="background:#fff; border-radius:14px; border:1px solid var(--dash-border); padding:24px; box-shadow:var(--dash-shadow);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <div>
+                            <h3 style="margin:0; font-size:17px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                                <i class="fa-solid fa-network-wired" style="color:#0284c7;"></i>
+                                F0 & F3: Discrete-Event Ecosystem Simulation & Spoilage-Aware Top-k Dispatch
+                            </h3>
+                            <p style="margin:3px 0 0; font-size:12.5px; color:#64748b;">
+                                Counterfactual policy benchmark over multi-seed Ballari network, comparing greedy serial cascade vs. probabilistic top-k dispatch.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                        <!-- Simulator Controls -->
+                        <div style="background:#f8fafc; border-radius:12px; padding:18px; border:1px solid #e2e8f0;">
+                            <h4 style="margin:0 0 12px; font-size:14px; font-weight:700; color:#1e293b;">Counterfactual Policy Benchmark Runner</h4>
+                            <div style="display:flex; gap:12px; margin-bottom:12px;">
+                                <div style="flex:1;">
+                                    <label style="font-size:11.5px; font-weight:700; color:#475569;">Seeds</label>
+                                    <input type="number" id="q1-f0-seeds" value="5" min="2" max="20" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+                                </div>
+                                <div style="flex:1;">
+                                    <label style="font-size:11.5px; font-weight:700; color:#475569;">Donations/Day</label>
+                                    <input type="number" id="q1-f0-count" value="20" min="5" max="50" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+                                </div>
+                                <div style="flex:1;">
+                                    <label style="font-size:11.5px; font-weight:700; color:#475569;">Ambient Temp (&deg;C)</label>
+                                    <input type="number" id="q1-f0-temp" value="32" min="15" max="45" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+                                </div>
+                            </div>
+                            <button class="help-btn" onclick="AdminPanel.runF0Benchmark()" style="width:100%; background:#0284c7; color:#fff; border-color:#0284c7; font-weight:700;">
+                                <i class="fa-solid fa-play"></i> Execute Multi-Seed Discrete Simulation
+                            </button>
+                            <div id="q1-f0-output" style="margin-top:14px; font-size:12px; color:#334155;">
+                                <div style="color:#64748b; font-style:italic;">Click above to run 5-policy Monte Carlo execution...</div>
+                            </div>
+                        </div>
+
+                        <!-- F3 Spoilage-Aware Top-k Interactive Tool -->
+                        <div style="background:#f8fafc; border-radius:12px; padding:18px; border:1px solid #e2e8f0;">
+                            <h4 style="margin:0 0 12px; font-size:14px; font-weight:700; color:#1e293b;">F3 Dynamic Top-k Parallel Dispatcher</h4>
+                            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                                <div style="flex:1;">
+                                    <label style="font-size:11.5px; font-weight:700; color:#475569;">Food Qty (kg)</label>
+                                    <input type="number" id="q1-f3-qty" value="25" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+                                </div>
+                                <div style="flex:1;">
+                                    <label style="font-size:11.5px; font-weight:700; color:#475569;">Remaining Safe (h)</label>
+                                    <input type="number" id="q1-f3-safe-hours" value="1.2" step="0.1" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+                                </div>
+                            </div>
+                            <button class="help-btn" onclick="AdminPanel.runF3DispatchPlan()" style="width:100%; background:#0f172a; color:#fff; border-color:#0f172a; font-weight:700;">
+                                <i class="fa-solid fa-bolt"></i> Calculate Top-k Parallel Dispatch
+                            </button>
+                            <div id="q1-f3-output" style="margin-top:14px; font-size:12px; color:#334155;">
+                                <div style="color:#64748b; font-style:italic;">Enter parameters to evaluate dynamic k and utility scores...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= SECTION 2: F5 & F6 ================= -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                    <!-- F5 Probabilistic Quantiles -->
+                    <div style="background:#fff; border-radius:14px; border:1px solid var(--dash-border); padding:24px; box-shadow:var(--dash-shadow);">
+                        <h3 style="margin:0 0 4px; font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-chart-line" style="color:#8b5cf6;"></i>
+                            F5: Calibrated Quantile Forecasting (p10, p50, p90)
+                        </h3>
+                        <p style="margin:0 0 14px; font-size:12px; color:#64748b;">
+                            Quantile regressions with SHAP-like attribution and rolling-origin validation.
+                        </p>
+                        <div style="display:flex; gap:10px; margin-bottom:12px;">
+                            <select id="q1-f5-loc" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px;">
+                                <option value="LOC_01_GANDHINAGAR">Gandhinagar (LOC_01)</option>
+                                <option value="LOC_02_COWL_BAZAAR">Cowl Bazaar (LOC_02)</option>
+                                <option value="LOC_03_CANTONMENT">Cantonment (LOC_03)</option>
+                                <option value="LOC_12_APMC_YARD">APMC Yard (LOC_12)</option>
+                            </select>
+                            <button class="help-btn" onclick="AdminPanel.runF5Quantiles()" style="background:#8b5cf6; color:#fff; border-color:#8b5cf6; font-weight:700;">
+                                Predict
+                            </button>
+                            <button class="help-btn" onclick="AdminPanel.runF5RollingCV()" style="background:#ede9fe; color:#6d28d9; border-color:#ddd6fe; font-weight:700;">
+                                Rolling CV
+                            </button>
+                        </div>
+                        <div id="q1-f5-output" style="background:#f8fafc; border-radius:10px; padding:14px; border:1px solid #e2e8f0; font-size:12px;">
+                            <div style="color:#64748b; font-style:italic;">Select a locality and click Predict...</div>
+                        </div>
+                    </div>
+
+                    <!-- F6 Robust Trust & Adversarial Defense -->
+                    <div style="background:#fff; border-radius:14px; border:1px solid var(--dash-border); padding:24px; box-shadow:var(--dash-shadow);">
+                        <h3 style="margin:0 0 4px; font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-shield-virus" style="color:#ef4444;"></i>
+                            F6: Robust Bayesian Trust & Adversarial Defense
+                        </h3>
+                        <p style="margin:0 0 14px; font-size:12px; color:#64748b;">
+                            Beta(10,2) prior fix, time-decay (&lambda;=0.98), and defense against Sybil/collusion bursts.
+                        </p>
+                        <div style="display:flex; gap:10px; margin-bottom:12px;">
+                            <select id="q1-f6-attack-type" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px;">
+                                <option value="sybil_inflation">Sybil Botnet Attack (10 Fake Accounts)</option>
+                                <option value="ballot_stuffing">Colluding Ring Ballot-Stuffing</option>
+                                <option value="bad_mouthing">Competitor Bad-Mouthing Attack</option>
+                            </select>
+                            <button class="help-btn" onclick="AdminPanel.runF6AttackSim()" style="background:#ef4444; color:#fff; border-color:#ef4444; font-weight:700;">
+                                <i class="fa-solid fa-bug"></i> Test Defense
+                            </button>
+                        </div>
+                        <div id="q1-f6-output" style="background:#f8fafc; border-radius:10px; padding:14px; border:1px solid #e2e8f0; font-size:12px;">
+                            <div style="color:#64748b; font-style:italic;">Run attack simulation to measure distortion prevention...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= SECTION 3: F7 & F8 ================= -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                    <!-- F7 ICMR Nutrition Matching -->
+                    <div style="background:#fff; border-radius:14px; border:1px solid var(--dash-border); padding:24px; box-shadow:var(--dash-shadow);">
+                        <h3 style="margin:0 0 4px; font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-wheat-awn" style="color:#10b981;"></i>
+                            F7: ICMR-NIN 2017 Nutrition & Beneficiary Matching
+                        </h3>
+                        <p style="margin:0 0 14px; font-size:12px; color:#64748b;">
+                            Nutritional profiling (kcal, protein, calcium, iron) and dietary matching to Orphanages, Elderly & Jain centers.
+                        </p>
+                        <div style="display:flex; gap:10px; margin-bottom:12px;">
+                            <select id="q1-f7-dish" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px;">
+                                <option value="Cooked Rice">Cooked Rice (Staple)</option>
+                                <option value="Dal / Lentil Sambhar">Dal / Lentil Sambhar</option>
+                                <option value="Roti / Whole Wheat Chapati">Roti / Whole Wheat Chapati</option>
+                                <option value="Vegetable Biryani / Pulao">Vegetable Biryani / Pulao</option>
+                                <option value="Paneer Butter Masala">Paneer Butter Masala</option>
+                                <option value="Curd Rice">Curd Rice</option>
+                            </select>
+                            <input type="number" id="q1-f7-qty" value="30" style="width:70px; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;" placeholder="kg">
+                            <button class="help-btn" onclick="AdminPanel.runF7NutritionMatch()" style="background:#10b981; color:#fff; border-color:#10b981; font-weight:700;">
+                                Match
+                            </button>
+                        </div>
+                        <div id="q1-f7-output" style="background:#f8fafc; border-radius:10px; padding:14px; border:1px solid #e2e8f0; font-size:12px;">
+                            <div style="color:#64748b; font-style:italic;">Select a dish and quantity to inspect nutrition profile & recipient match...</div>
+                        </div>
+                    </div>
+
+                    <!-- F8 4-Tier Recovery Hierarchy -->
+                    <div style="background:#fff; border-radius:14px; border:1px solid var(--dash-border); padding:24px; box-shadow:var(--dash-shadow);">
+                        <h3 style="margin:0 0 4px; font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-recycle" style="color:#f59e0b;"></i>
+                            F8: 4-Tier Food Recovery Hierarchy Triage
+                        </h3>
+                        <p style="margin:0 0 14px; font-size:12px; color:#64748b;">
+                            Cost-sensitive triage: Human Relief &rarr; Gaushala &rarr; Biogas &rarr; Aerobic Compost.
+                        </p>
+                        <div style="display:flex; gap:10px; margin-bottom:12px;">
+                            <input type="text" id="q1-f8-food-name" value="Spoiled Spicy Gravy" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px;">
+                            <select id="q1-f8-safe" style="width:130px; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px;">
+                                <option value="0.0">Perished (0.0h)</option>
+                                <option value="1.2">Urgent (1.2h)</option>
+                                <option value="3.5">Fresh (3.5h)</option>
+                            </select>
+                            <button class="help-btn" onclick="AdminPanel.runF8Triage()" style="background:#f59e0b; color:#fff; border-color:#f59e0b; font-weight:700;">
+                                Triage
+                            </button>
+                        </div>
+                        <div id="q1-f8-output" style="background:#f8fafc; border-radius:10px; padding:14px; border:1px solid #e2e8f0; font-size:12px;">
+                            <div style="color:#64748b; font-style:italic;">Run triage to inspect assigned hierarchy tier and nearest Ballari facility...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= SECTION 4: F9 & F10 ================= -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                    <!-- F9 Compost Digital Twin -->
+                    <div style="background:#fff; border-radius:14px; border:1px solid var(--dash-border); padding:24px; box-shadow:var(--dash-shadow);">
+                        <h3 style="margin:0 0 4px; font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-seedling" style="color:#15803d;"></i>
+                            F9: Compost Digital Twin & Indian FCO Compliance
+                        </h3>
+                        <p style="margin:0 0 14px; font-size:12px; color:#64748b;">
+                            42-day windrow thermal simulation tracking 55&deg;C 3-day sanitization, moisture, and NPK grade.
+                        </p>
+                        <div style="display:flex; gap:10px; margin-bottom:12px;">
+                            <input type="number" id="q1-f9-feedstock" value="1000" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;" placeholder="Feedstock kg">
+                            <button class="help-btn" onclick="AdminPanel.runF9CompostSim()" style="background:#15803d; color:#fff; border-color:#15803d; font-weight:700;">
+                                <i class="fa-solid fa-play"></i> Simulate 42 Days
+                            </button>
+                        </div>
+                        <div id="q1-f9-output" style="background:#f8fafc; border-radius:10px; padding:14px; border:1px solid #e2e8f0; font-size:12px;">
+                            <div style="color:#64748b; font-style:italic;">Run digital twin to check thermophilic curves and FCO certificate...</div>
+                        </div>
+                    </div>
+
+                    <!-- F10 IPCC LCA Carbon Accounting -->
+                    <div style="background:#fff; border-radius:14px; border:1px solid var(--dash-border); padding:24px; box-shadow:var(--dash-shadow);">
+                        <h3 style="margin:0 0 4px; font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-earth-americas" style="color:#0284c7;"></i>
+                            F10: IPCC LCA Carbon Accounting & 10k Monte Carlo
+                        </h3>
+                        <p style="margin:0 0 14px; font-size:12px; color:#64748b;">
+                            First-order decay avoided landfill methane, transport emissions, and 95% uncertainty intervals.
+                        </p>
+                        <div style="display:flex; gap:10px; margin-bottom:12px;">
+                            <input type="number" id="q1-f10-kg" value="100" style="width:80px; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;" placeholder="kg food">
+                            <button class="help-btn" onclick="AdminPanel.runF10DeterministicLCA()" style="flex:1; background:#0284c7; color:#fff; border-color:#0284c7; font-weight:700;">
+                                LCA Balance
+                            </button>
+                            <button class="help-btn" onclick="AdminPanel.runF10MonteCarlo()" style="flex:1; background:#0f172a; color:#fff; border-color:#0f172a; font-weight:700;">
+                                10,000 Monte Carlo
+                            </button>
+                        </div>
+                        <div id="q1-f10-output" style="background:#f8fafc; border-radius:10px; padding:14px; border:1px solid #e2e8f0; font-size:12px;">
+                            <div style="color:#64748b; font-style:italic;">Run LCA or Monte Carlo to compute cradle-to-gate carbon abatement...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= SECTION 5: F11, F12 & F15 ================= -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                    <!-- F11 Grounded RAG Assistant -->
+                    <div style="background:#fff; border-radius:14px; border:1px solid var(--dash-border); padding:24px; box-shadow:var(--dash-shadow);">
+                        <h3 style="margin:0 0 4px; font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-scale-balanced" style="color:#059669;"></i>
+                            F11: Grounded Auditable Assistant (FSSAI RAG)
+                        </h3>
+                        <p style="margin:0 0 14px; font-size:12px; color:#64748b;">
+                            Grounds food safety responses in FSSAI 2019 regulations and computes faithfulness score.
+                        </p>
+                        <div style="display:flex; gap:10px; margin-bottom:12px;">
+                            <input type="text" id="q1-f11-query" value="What temperature must cooked surplus food be held at?" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px;">
+                            <select id="q1-f11-lang" style="width:70px; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px;">
+                                <option value="en">EN</option>
+                                <option value="kn">KN</option>
+                                <option value="hi">HI</option>
+                                <option value="te">TE</option>
+                            </select>
+                            <button class="help-btn" onclick="AdminPanel.runF11Assistant()" style="background:#059669; color:#fff; border-color:#059669; font-weight:700;">
+                                Ask
+                            </button>
+                        </div>
+                        <div id="q1-f11-output" style="background:#f8fafc; border-radius:10px; padding:14px; border:1px solid #e2e8f0; font-size:12px;">
+                            <div style="color:#64748b; font-style:italic;">Query regulatory assistant to see exact citations & faithfulness score...</div>
+                        </div>
+                    </div>
+
+                    <!-- F12 Privacy & Cryptographic SHA-256 Ledger -->
+                    <div style="background:#fff; border-radius:14px; border:1px solid var(--dash-border); padding:24px; box-shadow:var(--dash-shadow);">
+                        <h3 style="margin:0 0 4px; font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-link" style="color:#0f172a;"></i>
+                            F12: Privacy & Cryptographic SHA-256 Audit Ledger
+                        </h3>
+                        <p style="margin:0 0 14px; font-size:12px; color:#64748b;">
+                            Laplace (&epsilon;,0)-Differential Privacy on public stats + immutable hash-chained audit blockchain.
+                        </p>
+                        <div style="display:flex; gap:10px; margin-bottom:12px;">
+                            <button class="help-btn" onclick="AdminPanel.verifyF12Blockchain()" style="flex:1; background:#0f172a; color:#fff; border-color:#0f172a; font-weight:700;">
+                                <i class="fa-solid fa-shield-check"></i> Verify Chain Integrity
+                            </button>
+                            <button class="help-btn" onclick="AdminPanel.runF12LaplaceDP()" style="flex:1; background:#f1f5f9; color:#334155; border-color:#cbd5e1; font-weight:700;">
+                                <i class="fa-solid fa-eye-slash"></i> Test Laplace DP (&epsilon;=1.0)
+                            </button>
+                        </div>
+                        <div id="q1-f12-output" style="background:#f8fafc; border-radius:10px; padding:14px; border:1px solid #e2e8f0; font-size:12px;">
+                            <div style="color:#64748b; font-style:italic;">Verify blockchain integrity or test Laplace noise injection...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= SECTION 6: F15 ================= -->
+                <div style="background:#fff; border-radius:14px; border:1px solid var(--dash-border); padding:24px; box-shadow:var(--dash-shadow);">
+                    <h3 style="margin:0 0 4px; font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-calendar-star" style="color:#f59e0b;"></i>
+                        F15: Anticipatory Surplus Prediction & Courier Pre-Positioning
+                    </h3>
+                    <p style="margin:0 0 14px; font-size:12px; color:#64748b;">
+                        Cultural wedding muhurtham event calendars + dual-head surplus prediction + proactive rendezvous staging.
+                    </p>
+                    <div style="display:flex; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
+                        <select id="q1-f15-venue" style="flex:1; min-width:220px; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px;">
+                            <option value="VENUE_01_ROYAL_PALACE">Royal Palace Kalyana Mantapa (Gandhinagar)</option>
+                            <option value="VENUE_02_BITM_CAMPUS">BITM Engineering College Mega Canteen</option>
+                            <option value="VENUE_03_SRI_KRISHNA_CONVENTION">Sri Krishna Convention Centre</option>
+                            <option value="VENUE_04_APMC_COMMUNITY_HALL">APMC Agro Community Hall</option>
+                        </select>
+                        <input type="date" id="q1-f15-date" value="2026-11-15" style="padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px;">
+                        <button class="help-btn" onclick="AdminPanel.runF15VenuePredict()" style="background:#f59e0b; color:#fff; border-color:#f59e0b; font-weight:700;">
+                            Predict Surplus
+                        </button>
+                        <button class="help-btn" onclick="AdminPanel.runF15PrePositioning()" style="background:#0f172a; color:#fff; border-color:#0f172a; font-weight:700;">
+                            Pre-Position Couriers
+                        </button>
+                    </div>
+                    <div id="q1-f15-output" style="background:#f8fafc; border-radius:10px; padding:14px; border:1px solid #e2e8f0; font-size:12px;">
+                        <div style="color:#64748b; font-style:italic;">Select a convention venue or date to forecast surge and courier staging...</div>
+                    </div>
+                </div>
+
+            </div>
+
+        
+    </div> <!-- End Main Wrapper -->
+
+    <!-- ======================================================== -->
+    <!-- MODAL: INDIVIDUAL USER DOSSIER & ACTIVITY INSPECTION     -->
+    <!-- ======================================================== -->
+    <div class="modal-overlay" id="modal-user-details">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <div id="modal-user-avatar" style="width:48px; height:48px; border-radius:50%; background:#dcfce7; color:#15803d; font-size:20px; font-weight:800; display:flex; align-items:center; justify-content:center;">
+                        U
+                    </div>
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <h3 id="modal-user-name" style="margin:0; font-size:18px; font-weight:800; color:#0f172a;">User Profile</h3>
+                            <span id="modal-user-role-badge" class="role-badge role-badge-donor">Donor</span>
+                        </div>
+                        <p id="modal-user-email-phone" style="margin:2px 0 0; font-size:12px; color:#64748b;">user@example.com • +91 9876543210</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" onclick="AdminPanel.closeUserModal()">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- User Basic Details Strip -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:20px;">
+                    <div style="background:#f8fafc; border:1px solid var(--dash-border); border-radius:10px; padding:10px 14px;">
+                        <span style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; display:block;">Location / Address</span>
+                        <strong id="modal-user-address" style="font-size:12.5px; color:#0f172a; word-break:break-word;">Local Region</strong>
+                    </div>
+                    <div style="background:#f8fafc; border:1px solid var(--dash-border); border-radius:10px; padding:10px 14px;">
+                        <span style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; display:block;">Account Registered</span>
+                        <strong id="modal-user-joined" style="font-size:12.5px; color:#0f172a;">Recent</strong>
+                    </div>
+                    <div style="background:#f8fafc; border:1px solid var(--dash-border); border-radius:10px; padding:10px 14px;">
+                        <span style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; display:block;">Verification Status</span>
+                        <strong id="modal-user-status" style="font-size:12.5px; color:#15803d;">Active & Verified</strong>
+                    </div>
+                </div>
+
+                <!-- Individual Performance KPI Grid -->
+                <h4 style="margin:0 0 10px; font-size:14px; font-weight:800; color:#0f172a;">Individual Activity Metrics</h4>
+                <div id="modal-user-kpis-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:24px;">
+                    <!-- Dynamically injected chips -->
+                </div>
+
+                <!-- Detailed Transaction / Activity History List -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <h4 style="margin:0; font-size:14px; font-weight:800; color:#0f172a;">Detailed Activity Records</h4>
+                    <span id="modal-activity-count-badge" style="font-size:11.5px; font-weight:700; color:#64748b;">0 Record(s)</span>
+                </div>
+
+                <div style="border:1px solid var(--dash-border); border-radius:12px; overflow:hidden; max-height:280px; overflow-y:auto;">
+                    <table style="width:100%; border-collapse:collapse; font-size:12.5px; text-align:left;">
+                        <thead style="position:sticky; top:0; background:#f8fafc; border-bottom:1px solid var(--dash-border);">
+                            <tr>
+                                <th style="padding:10px 14px; color:var(--dash-text-muted);">Event / Item Details</th>
+                                <th style="padding:10px 14px; color:var(--dash-text-muted);">Quantity / Weight</th>
+                                <th style="padding:10px 14px; color:var(--dash-text-muted);">Safety / Edibility</th>
+                                <th style="padding:10px 14px; color:var(--dash-text-muted);">Status</th>
+                                <th style="padding:10px 14px; color:var(--dash-text-muted); text-align:right;">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-user-activity-tbody">
+                            <tr><td colspan="5" style="text-align:center; padding:20px; color:#94a3b8;">No records found.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Suspicion / Moderation Warning Box -->
+                <div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:12px; padding:14px 18px; margin-top:20px; display:flex; justify-content:space-between; align-items:center; gap:16px;">
+                    <div>
+                        <strong style="color:#9f1239; font-size:13px; display:block;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:6px;"></i>Suspicious Activity Moderation</strong>
+                        <span style="font-size:12px; color:#be123c;">If this user violated food safety guidelines or exhibits suspicious patterns, the administrator can permanently revoke access.</span>
+                    </div>
+                    <button id="modal-btn-remove-user" class="btn-remove-user" style="padding:8px 16px; font-size:12px; flex-shrink:0;">
+                        <i class="fa-solid fa-trash-can"></i> Remove User
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <span style="font-size:12px; color:#64748b;"><i class="fa-solid fa-lock" style="margin-right:4px;"></i> Secure Administrator Inspection Session</span>
+                <button type="button" class="btn-login-submit" style="width:auto; padding:8px 20px; font-size:13px; background:#475569;" onclick="AdminPanel.closeUserModal()">
+                    Close Dossier
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- FLOATING OLLAMA AI ASSISTANT CHATBOT       -->
+    <!-- ========================================== -->
+    <!-- Chatbot Launcher Pill -->
+    <div id="admin-chatbot-launcher" onclick="AdminChatbot.toggle()" title="Click to ask Ollama AI Assistant">
+        <div class="chatbot-pulse-dot"></div>
+        <i class="fa-solid fa-robot"></i>
+        <span>Ask AI Assistant</span>
+    </div>
+
+    <!-- Floating Chatbot Window -->
+    <div id="admin-chatbot-window" style="display:none;">
+        <!-- Header -->
+        <div class="chatbot-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="chatbot-avatar">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div>
+                    <h4 style="margin:0; font-size:13.5px; font-weight:700; color:#ffffff;">Jivahar AI Assistant</h4>
+                    <div style="font-size:10.5px; color:#10b981; display:flex; align-items:center; gap:5px; margin-top:1px;">
+                        <span class="chatbot-status-dot"></span>
+                        <span>Local Ollama LLM • Online</span>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+                <button class="chatbot-header-btn" onclick="AdminChatbot.clearChat()" title="Reset Conversation">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button class="chatbot-header-btn" onclick="AdminChatbot.toggle()" title="Close / Minimize">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Query Suggestion Chips -->
+        <div class="chatbot-quick-pills">
+            <button type="button" onclick="AdminChatbot.askSuggestion('Give me an overview of platform statistics')">📊 Stats Overview</button>
+            <button type="button" onclick="AdminChatbot.askSuggestion('Who are our donors and how much have they donated?')">👥 Donors Info</button>
+            <button type="button" onclick="AdminChatbot.askSuggestion('How much food waste has been recycled by manufacturers?')">🌱 Waste Recycled</button>
+            <button type="button" onclick="AdminChatbot.askSuggestion('Are there any pending NGOs waiting for approval?')">⏳ Pending NGOs</button>
+        </div>
+
+        <!-- Chat Stream -->
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chat-msg bot-msg">
+                <div class="chat-bubble">
+                    <p>Hello Administrator! 👋 I am your <strong>Jivahar Admin Assistant</strong> powered by local <strong>Ollama LLM</strong>.</p>
+                    <p>Ask me any question regarding real-time platform statistics, user directories, donation lifecycles, or food waste recycling metrics.</p>
+                </div>
+                <span class="chat-time">Just now</span>
+            </div>
+        </div>
+
+        <!-- Typing Animation -->
+        <div class="chatbot-typing" id="chatbot-typing" style="display:none;">
+            <div class="typing-indicator">
+                <span></span><span></span><span></span>
+            </div>
+            <span style="font-size:11px; color:#64748b;">Ollama LLM is analyzing database...</span>
+        </div>
+
+        <!-- Input Area -->
+        <form class="chatbot-input-area" onsubmit="AdminChatbot.sendMessage(event)">
+            <input type="text" id="chatbot-input" placeholder="Ask about users, donations, or stats..." autocomplete="off" />
+            <button type="submit" id="chatbot-send-btn" title="Send message">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </form>
+        <div class="chatbot-footer-caption">
+            <i class="fa-solid fa-microchip"></i> Local Ollama (llama3.2:1b) • Connected to MongoDB
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODAL: BAYESIAN TRUST ENGINE MATHEMATICAL INSPECTOR       -->
+    <!-- ======================================================== -->
+    <div class="modal-overlay" id="adminBayesianInspectModal" style="display:none; align-items:center; justify-content:center; z-index:999999;">
+        <div class="modal-box" style="max-width:640px; background:#fff; border-radius:18px; overflow:hidden; box-shadow:0 20px 45px rgba(0,0,0,0.25);">
+            <div class="modal-header" style="background:linear-gradient(135deg, #1e293b, #0f172a); color:#fff; padding:18px 24px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h3 style="margin:0; font-size:17px; font-weight:800; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-calculator" style="color:#60a5fa;"></i> Bayesian Trust Inference Inspector
+                    </h3>
+                    <p style="margin:4px 0 0; font-size:12px; color:#94a3b8;">Mathematical decomposition of evidence weights & prior distribution</p>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="AdminPanel.closeBayesianModal()" style="color:#fff; background:rgba(255,255,255,0.15); border:none; width:30px; height:30px; border-radius:50%; font-size:18px; cursor:pointer;">&times;</button>
+            </div>
+
+            <div class="modal-body" style="padding:22px;" id="adminBayesianInspectBody">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODAL: JIVAHAR INTELLIGENCE ML MODEL SPECIFICATIONS      -->
+    <!-- ======================================================== -->
+    <div class="modal-overlay" id="modal-intel-specs" style="display:none; align-items:center; justify-content:center; z-index:999999;">
+        <div class="modal-box" style="max-width:680px; background:#fff; border-radius:18px; overflow:hidden; box-shadow:0 20px 45px rgba(0,0,0,0.25);">
+            <div class="modal-header" style="background:linear-gradient(135deg, #4c1d95, #7c3aed); color:#fff; padding:18px 24px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h3 style="margin:0; font-size:17px; font-weight:800; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-microchip" style="color:#c4b5fd;"></i> Jivahar Intelligence: Model Architecture & Validation
+                    </h3>
+                    <p style="margin:4px 0 0; font-size:12px; color:#ddd6fe;">HistGradientBoosting regressors trained on 20,100 multi-year Ballari records</p>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="AdminPanel.closeModelSpecsModal()" style="color:#fff; background:rgba(255,255,255,0.15); border:none; width:30px; height:30px; border-radius:50%; font-size:18px; cursor:pointer;">&times;</button>
+            </div>
+
+            <div class="modal-body" style="padding:22px;" id="modal-intel-specs-body">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/trust-scoring.js"></script>
+    <script src="js/i18n.js"></script>
+</body>
+</html>
